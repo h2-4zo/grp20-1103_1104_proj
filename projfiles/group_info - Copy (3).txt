@@ -1,0 +1,4 @@
+Group 20
+dev_1M.csv: trades 7532494 to 8532493 of stress_full.csv
+SMA windows for dev_1M.csv and stress_full.csv: short 35, long 200
+SMA windows for test20.csv: short 3, long 5
