@@ -1,5 +1,5 @@
 ---
 triple:          'arm64-apple-darwin'
-binary-path:     '/Users/zzzzel/SIT/Code/1103-1104_Grp_Proj/projfiles/test_helpers'
+binary-path:     '/Users/zzzzel/SIT/Code/1103-1104_Grp_Proj/grp20-1103_1104_proj/projfiles/test_helpers'
 relocations:     []
 ...
