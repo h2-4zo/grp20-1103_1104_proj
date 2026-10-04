@@ -36,7 +36,7 @@ int main(void){
     while (n>0){
         sum+=n;
         n-=1;
-        printf("\n%lld\n", sum);
+        // printf("\n%lld\n", sum);
     }
 
     end = now_ns();
