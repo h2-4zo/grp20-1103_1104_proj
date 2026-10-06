@@ -1,7 +1,7 @@
 
 Without Optimisation Output:
 Final sum: 5000000050000000
-Amount of time taken: 206.201 ms for calculation
+Amount of time taken: 169.291 ms for calculation
 
 o1 optimisation:
 Final sum: 5000000050000000
@@ -9,7 +9,7 @@ Amount of time taken: 0.006 ms for calculation
 
 o2 optimisation:
 Final sum: 5000000050000000
-Amount of time taken: 0.007 ms for calculation
+Amount of time taken: 0.006 ms for calculation
 
 o3 optimisation:
 Final sum: 5000000050000000
