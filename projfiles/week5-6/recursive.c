@@ -25,7 +25,7 @@ long sum(int N){
 int main(void){
     
     // (Tentative) Get input for how many times the function loop should run
-    count = 10; //number of times to repeat recursive function
+    count = 20; //number of times to repeat recursive function
 
     N = 10000; // calculate sum of all numbers from 1 to N
 
@@ -39,9 +39,11 @@ int main(void){
         start = now_ns(); //start time for loop
         //call recursive function and get the final sum
         final_sum = sum(N);
-        printf("\nRecurring Function Loop No. %d: %ld\n", i, final_sum); //print final sum
         
         end = now_ns(); //end time for loop
+
+        printf("\nRecurring Function Loop No. %d: %ld\n", i, final_sum); //print final sum
+
         printf("Time taken to complete sum for loop no. %d: %.4f ms\n", i, (end-start)/1e6); //get time for current loop
         // sleep_ms(500);
     }
@@ -53,9 +55,11 @@ int main(void){
     //     start = now_ns(); //start time for loop
     //     //call recursive function and get the final sum
     //     final_sum = sum(N);
+
+    //     end = now_ns(); //end time for loop
+
     //     printf("\nRecurring Function Loop No. %d: %ld\n", count, final_sum); //print final sum
         
-    //     end = now_ns(); //end time for loop
     //     printf("Time taken to complete sum for loop no. %d: %.4f ms\n", count, (end-start)/1e6); //get time for current loop
     //     // sleep_ms(500);
     //     count-=1;
