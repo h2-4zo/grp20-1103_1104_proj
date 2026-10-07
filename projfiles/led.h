@@ -55,7 +55,7 @@ static inline void led_set(int led, int on) {
 #if defined(__linux__)
     if (led_hw) { led_write(led, "brightness", on ? "1" : "0"); return; }
 #endif
-    printf("[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
+    printf("\n[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
 }
 
 static inline void led_on(int led)  { led_set(led, 1); }

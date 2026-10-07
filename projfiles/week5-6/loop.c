@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "../timing.h" //for the now_ns() function
+#include "../led.h"
 
 //----------------------------------------------------------------------------------------------------------------------
 //          LOOP THAT ADDS ALL NUMBERS FROM 1 TO N
@@ -30,7 +31,8 @@ int main(void){
     printf("\nInput Validated!\n");
     printf("n = %lld\n", n);
 
-    start = now_ns();
+    led_init();
+    start = now_ns();   led_on(LED_GREEN);
     printf("\nTime started to calculate sum of all numbers from 1 to %lld", n);
 
     while (n>0){
@@ -39,9 +41,11 @@ int main(void){
         // printf("\n%lld\n", sum);
     }
 
-    end = now_ns();
+    end = now_ns();     led_off(LED_GREEN);
     printf("\nFinal sum: %lld\n", sum);
     printf("Amount of time taken: %.3f ms for calculation\n\n", (end-start)/1e6);
+
+    led_cleanup();
 
     return 0;
 }
