@@ -11,12 +11,17 @@ long long n, sum = 0;
 
 int main(void){
     // Get user input for N
-    int isValid = 0;
+    int isValid = 0; 
     uint64_t start, end;
 
     while (!isValid){
+<<<<<<< Updated upstream
             printf("\nPlease enter an integer N (100million and above): ");
             if (scanf("%lld", &n)!= 1){     //Reads n and checks if input is an integer
+=======
+            printf("\nPlease enter an integer N (100 million and above): ");
+            if (scanf("%lld", &n)!= 1){
+>>>>>>> Stashed changes
                 printf("\nInput is not an integer\n");
                 while (getchar() != '\n');
                 continue;
