@@ -15,13 +15,8 @@ int main(void){
     uint64_t start, end;
 
     while (!isValid){
-<<<<<<< Updated upstream
-            printf("\nPlease enter an integer N (100million and above): ");
-            if (scanf("%lld", &n)!= 1){     //Reads n and checks if input is an integer
-=======
             printf("\nPlease enter an integer N (100 million and above): ");
-            if (scanf("%lld", &n)!= 1){
->>>>>>> Stashed changes
+            if (scanf("%lld", &n)!= 1){     //Reads n and checks if input is an integer
                 printf("\nInput is not an integer\n");
                 while (getchar() != '\n');
                 continue;
@@ -37,17 +32,19 @@ int main(void){
     printf("n = %lld\n", n);
 
     led_init();         // initialises LED
-    start = now_ns();   led_on(LED_GREEN);      //starts time and turns LED on
+
     printf("\nTime started to calculate sum of all numbers from 1 to %lld", n);
 
-    while (n>0){        // loop to calculate every number from n all the way down to 1
-        sum+=n;
-        n-=1;
+    led_on(LED_GREEN);  start = now_ns();         //turns on LED and starts time
+
+    for (int i=1; i<=n; i++){     // loop to calculate every number from n all the way down to 1
+        sum+=i;
     }
 
     end = now_ns();     led_off(LED_GREEN);     //ends time and turn LED off
+
     printf("\nFinal sum: %lld\n", sum);
-    printf("Amount of time taken: %.3f ms for calculation\n\n", (end-start)/1e6);
+    printf("Amount of time taken: %.3f ms for calculation\n\n", (long long)(end-start)/1e6);
 
     led_cleanup();
 
