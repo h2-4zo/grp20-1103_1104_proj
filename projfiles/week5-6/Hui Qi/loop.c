@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdint.h>
 #include "../../timing.h" //for the now_ns() function
 #include "../../led.h"
 
@@ -7,10 +8,9 @@
 //                  GET USER INPUT FOR N
 ////----------------------------------------------------------------------------------------------------------------------
 
-long long n, sum = 0;
 
 int main(void){
-    // Get user input for N
+    long long n, sum = 0;
     int isValid = 0; // false
     uint64_t start, end;
 
@@ -25,25 +25,31 @@ int main(void){
                 printf("\ninteger N needs to be at least 100 million (100000000)\n");
             }
             else{
-                isValid =1;
+                isValid = 1;
             }
     }
     printf("\nInput Validated!\n");
     printf("n = %lld\n", n);
 
     led_init();
-    start = now_ns();   led_on(LED_GREEN);
+
+    // print message before starting the timer and turning on the LED
     printf("\nTime started to calculate sum of all numbers from 1 to %lld", n);
 
-    while (n>0){
-        sum+=n;
-        n-=1;
-        // printf("\n%lld\n", sum);
+    // turn LED on before taking start time
+    led_on(LED_GREEN);
+    start = now_ns();   
+
+    for (long long i = 1; i <= n; i++){ // loop to calculate every number from 1 to n
+        sum+=i;
     }
 
-    end = now_ns();     led_off(LED_GREEN);
+    // take end timestamp before turning off the LED or doing printf
+    end = now_ns();     
+    led_off(LED_GREEN);
+
     printf("\nFinal sum: %lld\n", sum);
-    printf("Amount of time taken: %.3f ms for calculation\n\n", (end-start)/1e6);
+    printf("Amount of time taken: %.3f ms for calculation\n\n", (long long)(end-start) / 1e6);
 
     led_cleanup();
 
