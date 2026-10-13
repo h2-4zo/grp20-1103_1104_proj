@@ -1,1 +1,2 @@
 this is a test to using the git repo off the pi. 
+this is a test updating from laptop into pi.
