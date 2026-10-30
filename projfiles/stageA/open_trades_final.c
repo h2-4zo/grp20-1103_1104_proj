@@ -72,13 +72,6 @@ double vwap(double new_p, double new_q){
     return pq_sum/q_sum;
 }
 
-// /* Print the bar that is currently being built */
-// void print_ohlc_bar(void)
-// {
-//     printf("\nOHLC  second %lld | O %.8f  H %.8f  L %.8f  C %.8f | %d trades\n",
-//            ohlc_second, ohlc_open, ohlc_high, ohlc_low, ohlc_close, ohlc_trades);
-// }
-
 
 
 /* Store the bar that has just finished */
@@ -159,10 +152,10 @@ void update_sma(double price)
 // Open the plotting data file
 int plot_init(void)
 {
-    plot_file = fopen("signals.dat", "w");
+    plot_file = fopen("./files/signals.dat", "w");
 
     if (plot_file == NULL) {
-        perror("signals.dat");
+        perror("./files/signals.dat");
         return 0;
     }
 
@@ -197,10 +190,10 @@ int plot_finish(void)
     fclose(plot_file);
     plot_file = NULL;
 
-    FILE *gp = fopen("plot_signals.gp", "w");
+    FILE *gp = fopen("./files/plot_signals.gp", "w");
 
     if (gp == NULL) {
-        perror("plot_signals.gp");
+        perror("./files/plot_signals.gp");
         return 0;
     }
 
@@ -247,7 +240,7 @@ int main(void)
     open_trades(FILE_NAME);
     if (!plot_init()) { close_trades(); return 1; }
     printf("%-8s %16s %16s %16s %16s %16s %-6s\n",
-       "trade", "price", "qty", "VWAP", "SMA_short", "SMA_long", "signal");
+        "trade", "price", "qty", "VWAP", "SMA_short", "SMA_long", "signal");
     while (next_trade()) {
         double p = trade_price();
         double q = trade_qty();
@@ -283,39 +276,9 @@ int main(void)
             has_prev_d = 1;
         }
 
-        // // Print trade output
-        // printf("\nTrade %d | Price: %.8f | Qty: %.8f\n", trade_count, p, q);
-        // // Print VWAP
-        // printf("\nVWAP value at Trade %d:\t%f\n", trade_count, current_vwap);
-
-        // // Print SMA
-        // if (trade_count >= SHORT_WINDOW) {
-        //     printf("SMA_%d: %.8f\n", SHORT_WINDOW, short_sma);
-        // } else {
-        //     printf("SMA_%d: N/A\n", SHORT_WINDOW);
-            
-        // }
-
-        // if (trade_count >= LONG_WINDOW) {
-        //     printf("SMA_%d: %.8f\n", LONG_WINDOW, long_sma);
-        // } else {
-        //     printf("SMA_%d: N/A\n", LONG_WINDOW);
-        // }
-
-        // // Print Signal
-        // if (signal == 1) {
-        //     printf("SIGNAL: BUY\n");
-        // } else if (signal == -1) {
-        //     printf("SIGNAL: SELL\n");
-        // } else {
-        //     printf("SIGNAL: NONE\n");
-        // }
-
         // GNUPlot write to signals.dat
         if (count >= LONG_WINDOW) {
             plot_write(trade_count, p, short_sma, long_sma, signal);
-            // if (signal != 0)
-            //     printf("%s at trade %lld\n", signal == 1 ? "BUY" : "SELL", count);
         }
 
         // printf("trade\tprice\t\tqty\t\tVWAP\t\tSMA_3\t\tSMA_5\t\tsignal\n");

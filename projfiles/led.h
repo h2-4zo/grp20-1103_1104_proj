@@ -22,7 +22,7 @@ static const char *led_name[2] = { "GREEN", "RED" };
 
 #if defined(__linux__)
 static int led_hw = 0;                                   /* 1 = real LED in use */
-static const char *led_dir[2] = { "/sys/class/leds/ACT", "/sys/class/leds/PWR" };
+static const char *led_dir[2] = {"/sys/class/leds/green","/sys/class/leds/red"};
 
 /* write a short text value to one of the LED's control files */
 static inline int led_write(int led, const char *file, const char *value) {
