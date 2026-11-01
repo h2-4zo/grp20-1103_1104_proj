@@ -198,7 +198,7 @@ int plot_finish(void)
     }
 
     fprintf(gp, "set terminal pngcairo size 1400,800\n");
-    fprintf(gp, "set output 'signals.png'\n");
+    fprintf(gp, "set output './files/signals.png'\n");
     fprintf(gp, "set title 'Group 20 SMA Crossover Signals'\n");
     fprintf(gp, "set xlabel 'Trade Number'\n");
     fprintf(gp, "set ylabel 'Price (USDT)'\n");
@@ -206,7 +206,7 @@ int plot_finish(void)
     fprintf(gp, "set key outside\n");
 
     fprintf(gp,
-        "plot 'signals.dat' using 1:2 with lines "
+        "plot './files/signals.dat' using 1:2 with lines "
         "title 'Price', \\\n"
         "'' using 1:3 with lines "
         "title 'SMA 35', \\\n"
@@ -221,7 +221,7 @@ int plot_finish(void)
     );
 
     fclose(gp);
-    if (system("gnuplot plot_signals.gp") != 0) {
+    if (system("gnuplot ./files/plot_signals.gp") != 0) {
         fprintf(stderr, "gnuplot failed. Check that gnuplot is installed.\n");
         return 0;
     }
