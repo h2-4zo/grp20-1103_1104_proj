@@ -4,6 +4,7 @@
 #include <string.h>
 #include "timing.h"
 #include "led.h"
+#include "open_trades.h"
 
 // --------------------TEST20 VALUES------------------------------------------------------
 
@@ -17,6 +18,7 @@
 #define PLOT_COUNT 20
 
 #define FILE_NAME "../csv_files/test20_grp20.csv"
+FILE *plot_file = NULL;
 
 
 // --------------------------------------------------------------------------
@@ -25,22 +27,21 @@
 
 // --------------------------------------------------------------------------
 
-// OHLC values
-typedef struct {
-    long long second;
-    double open, high, low, close;
-    int trades;
-} OHLCBar;
+// // OHLC values
+// typedef struct {
+//     long long second;
+//     double open, high, low, close;
+//     int trades;
+// } OHLCBar;
 
-OHLCBar bars[MAX_BARS];         
-int num_bars = 0;
+// OHLCBar bars[MAX_BARS];         
+// int num_bars = 0;
 
-FILE *plot_file = NULL;
 
-// ohlc state
-long long ohlc_second = -1;
-double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;
-int ohlc_trades = 0;
+// // ohlc state
+// long long ohlc_second = -1;
+// double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;
+// int ohlc_trades = 0;
 
 
 // --------------------------------------------------------------------------
@@ -118,54 +119,54 @@ double vwap(double new_p, double new_q, double *pq_sum, double *q_sum){
 
 
 
-/* Store the bar that has just finished */
-void save_ohlc_bar(void)
-{
-    if (num_bars >= MAX_BARS) {
-        fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
-        return;
-    }
-    bars[num_bars].second = ohlc_second;
-    bars[num_bars].open   = ohlc_open;
-    bars[num_bars].high   = ohlc_high;
-    bars[num_bars].low    = ohlc_low;
-    bars[num_bars].close  = ohlc_close;
-    bars[num_bars].trades = ohlc_trades;
-    num_bars++;
-}
+// /* Store the bar that has just finished */
+// void save_ohlc_bar(void)
+// {
+//     if (num_bars >= MAX_BARS) {
+//         fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
+//         return;
+//     }
+//     bars[num_bars].second = ohlc_second;
+//     bars[num_bars].open   = ohlc_open;
+//     bars[num_bars].high   = ohlc_high;
+//     bars[num_bars].low    = ohlc_low;
+//     bars[num_bars].close  = ohlc_close;
+//     bars[num_bars].trades = ohlc_trades;
+//     num_bars++;
+// }
 
-/* Print every saved bar as a table */
-void print_all_ohlc(void)
-{
-    printf("\nOne-second OHLC bars (second = time / 1,000,000)\n");
-    printf("%-12s %-15s %-15s %-15s %-15s %s\n",
-           "second", "open", "high", "low", "close", "trades");
-    for (int i = 0; i < num_bars; i++) {
-        printf("%-12lld %-15.8f %-15.8f %-15.8f %-15.8f %d\n",
-               bars[i].second, bars[i].open, bars[i].high,
-               bars[i].low, bars[i].close, bars[i].trades);
-    }
-}
+// /* Print every saved bar as a table */
+// void print_all_ohlc(void)
+// {
+//     printf("\nOne-second OHLC bars (second = time / 1,000,000)\n");
+//     printf("%-12s %-15s %-15s %-15s %-15s %s\n",
+//            "second", "open", "high", "low", "close", "trades");
+//     for (int i = 0; i < num_bars; i++) {
+//         printf("%-12lld %-15.8f %-15.8f %-15.8f %-15.8f %d\n",
+//                bars[i].second, bars[i].open, bars[i].high,
+//                bars[i].low, bars[i].close, bars[i].trades);
+//     }
+// }
 
-/* Update the one-second bar with a new trade */
-void update_ohlc(double price, long long time_us)
-{
-    long long sec = time_us / 1000000;      /* integer division drops the microseconds */
+// /* Update the one-second bar with a new trade */
+// void update_ohlc(double price, long long time_us)
+// {
+//     long long sec = time_us / 1000000;      /* integer division drops the microseconds */
 
-    if (ohlc_trades > 0 && sec == ohlc_second) {
-        /* same second: update the running bar */
-        if (price > ohlc_high) ohlc_high = price;
-        if (price < ohlc_low)  ohlc_low  = price;
-        ohlc_close = price;
-        ohlc_trades++;
-    } else {
-        /* new second: finish the old bar, then start a new one */
-        if (ohlc_trades > 0) save_ohlc_bar();   
-        ohlc_second = sec;
-        ohlc_open = ohlc_high = ohlc_low = ohlc_close = price;
-        ohlc_trades = 1;
-    }
-}
+//     if (ohlc_trades > 0 && sec == ohlc_second) {
+//         /* same second: update the running bar */
+//         if (price > ohlc_high) ohlc_high = price;
+//         if (price < ohlc_low)  ohlc_low  = price;
+//         ohlc_close = price;
+//         ohlc_trades++;
+//     } else {
+//         /* new second: finish the old bar, then start a new one */
+//         if (ohlc_trades > 0) save_ohlc_bar();   
+//         ohlc_second = sec;
+//         ohlc_open = ohlc_high = ohlc_low = ohlc_close = price;
+//         ohlc_trades = 1;
+//     }
+// }
 
 // --------------------------------------------------------------------------
 
@@ -202,11 +203,21 @@ void update_ohlc(double price, long long time_us)
 // --------------------END OF OLD SMA FUNCTION---------------------------------------------
 
 
-void update_sma2(double price, int trade_count, double *buf, double *sum, int window){
+void update_sma_running(double price, int trade_count, double *buf, double *sum, int window){
     int index = trade_count % window;
     *sum -= buf[index];
     buf[index] = price;
     *sum += price;
+}
+
+
+void update_sma_static(double price, int trade_count, double *buf, double *sum, int window){
+    int index = trade_count % window;
+    buf[index] = price;
+    *sum = 0;
+    for (int i=0; i<window; i++){
+        *sum += buf[i];
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -306,8 +317,8 @@ int main(void)
 
     if (!plot_init()) { fclose(fp); return 1; }
 
-    // printf("%-8s %16s %16s %-6s %16s %16s %16s %-6s\n",
-    //     "trade", "price", "qty", "is_buy", "VWAP", "SMA_short", "SMA_long", "signal");
+    printf("%-8s %16s %16s %-6s %16s %16s %16s %-6s\n",
+        "trade", "price", "qty", "is_buy", "VWAP", "SMA_short", "SMA_long", "signal");
 
 
     long long t;
@@ -344,11 +355,13 @@ int main(void)
         update_ohlc(p, t);
 
         //SHORT SMA
-        update_sma2(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
+        // update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
+        update_sma_static(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
         if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
 
         //LONG SMA
-        update_sma2(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
+        // update_sma_running(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
+        update_sma_static(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
         if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
 
 
@@ -379,15 +392,15 @@ int main(void)
             plot_write(trade_count, p, short_sma, long_sma, signal);
         }
 
-        // printf("%-8d %16.8f %16.8f %-6d %16.8f %16.8f %16.8f %-6s\n",
-        //     trade_count, 
-        //     p, 
-        //     q, 
-        //     is_buy, 
-        //     current_vwap, 
-        //     short_sma, 
-        //     long_sma,
-        //     signal == 1 ? "BUY" : signal == -1 ? "SELL" : "");
+        printf("%-8d %16.8f %16.8f %-6d %16.8f %16.8f %16.8f %-6s\n",
+            trade_count, 
+            p, 
+            q, 
+            is_buy, 
+            current_vwap, 
+            short_sma, 
+            long_sma,
+            signal == 1 ? "BUY" : signal == -1 ? "SELL" : "");
         trade_count++;
     }
 
