@@ -5,6 +5,7 @@
 #include "open_trades.h"
 
 
+
 OHLCBar bars[MAX_BARS];         
 int num_bars = 0;
 int ohlc_trades = 0;

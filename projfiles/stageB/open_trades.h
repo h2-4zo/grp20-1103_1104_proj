@@ -1,0 +1,52 @@
+#ifndef OPENTRADES_H
+#define OPENTRADES_H
+
+
+#define MAX_BARS 90000          /* a day has at most 86,400 one-second bars */
+
+#ifndef PLOT_START
+#define PLOT_START 29815
+#endif
+#ifndef PLOT_COUNT
+#define PLOT_COUNT 2000
+#endif
+// OHLC values
+typedef struct {
+    long long second;
+    double open, high, low, close;
+    int trades;
+} OHLCBar;
+
+// OHLC Functions
+void save_ohlc_bar(void);
+void write_all_ohlc(void);
+void update_ohlc(double price, long long time_us);
+void print_all_ohlc(void);
+
+//GNUPlot Functions
+int plot_init(void);
+void plot_write(long long trade_no,double price,double sma_short,double sma_long,int signal);
+int plot_finish(void);
+
+
+//VWAP Function
+double vwap(double new_p, double new_q, double *pq_sum, double *q_sum);
+
+// SMA Functions
+void update_sma_running(double price, int trade_count, double *buf, double *sum, int window);
+void update_sma_static(double price, int trade_count, double *buf, double *sum, int window);
+
+// signal functions
+void signal_check(double short_sma, double long_sma);
+
+// Global Value
+extern OHLCBar bars[MAX_BARS];         
+extern int num_bars;
+extern int ohlc_trades;
+
+extern double prev_d;
+extern int has_prev_d; // Tracks if previous d_t exists
+extern int buy_count;
+extern int sell_count;
+
+#endif
