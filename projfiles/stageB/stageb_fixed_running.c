@@ -104,7 +104,7 @@ int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy)
 int main(void)
 {
     int buy_count = 0;
-int sell_count = 0;
+    int sell_count = 0;
     // open_trades(FILE_NAME);     // OLD CODE
 
     FILE *fp = fopen(FILE_NAME, "r");
@@ -121,8 +121,8 @@ int sell_count = 0;
     double q;
     int is_buy;
 
-    // Number of trades processed
-    int trade_count = 1;
+    // // Number of trades processed
+    // int trade_count = 1;
 
     //VWAP sum of pq and sum of q
     double pq_sum = 0, q_sum = 0;
@@ -132,128 +132,143 @@ int sell_count = 0;
     // STAGE B: Step 3 - Load all trades into memory
     size_t total_trades = 0;
 
-while (read_trade(fp, &t, &p, &q, &is_buy)) {
+    while (read_trade(fp, &t, &p, &q, &is_buy)) {
 
-    if (total_trades >= MAX_TRADES) {
-        printf("Error: Too many trades!\n");
-        fclose(fp);
-        return 1;
+        if (total_trades >= MAX_TRADES) {
+            printf("Error: Too many trades!\n");
+            fclose(fp);
+            return 1;
+        }
+
+        trades[total_trades].ts_us = t;
+        trades[total_trades].price = llround(p * PRICE_SCALE);
+        trades[total_trades].qty = q;
+        trades[total_trades].is_buy = is_buy;
+
+        total_trades++;
     }
 
-    trades[total_trades].ts_us = t;
-    trades[total_trades].price = llround(p * PRICE_SCALE);
-    trades[total_trades].qty = q;
-    trades[total_trades].is_buy = is_buy;
+    printf("Loaded %zu trades into memory\n", total_trades);
 
-    total_trades++;
-}
+    // STAGE B: Step 4 - Process trades from memory
+    long long short_fixed_sum = 0;
+    long long long_fixed_sum = 0;
+    int prev_above;
+    int has_prev_fixed_diff = 0;
+    int signal = 0;
 
-printf("Loaded %zu trades into memory\n", total_trades);
+    long long start_ns = now_ns();
 
-long long start_ns = now_ns();
+    // iterate through the trade struct
+    for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
 
-// STAGE B: Step 4 - Process trades from memory
-long long short_fixed_sum = 0;
-long long long_fixed_sum = 0;
-
-long long prev_fixed_diff = 0;
-int has_prev_fixed_diff = 0;
-for (size_t i = 0; i < total_trades; i++) {
-
-    t = trades[i].ts_us;
-    p = (double)trades[i].price / PRICE_SCALE;
-    q = trades[i].qty;
-    is_buy = trades[i].is_buy;
+        t = trades[trade_count].ts_us;
+        p = (double)trades[trade_count].price / PRICE_SCALE;
+        q = trades[trade_count].qty;
+        is_buy = trades[trade_count].is_buy;
 
         //vwap function
-       double current_vwap = vwap(p, q, &pq_sum, &q_sum);
-    (void)current_vwap;
+        double current_vwap = vwap(p, q, &pq_sum, &q_sum);
 
-update_ohlc(p, t);
+        update_ohlc(p, t);
 
-// FIXED-POINT RUNNING-SUM SMA
+        // FIXED-POINT RUNNING-SUM SMA
 
-// Get the fixed-point price stored as long long
-long long fixed_price = trades[i].price;
+        // Get the fixed-point price stored as long long
+        long long fixed_price = trades[trade_count].price;
 
-// Add the newest price
-short_fixed_sum += fixed_price;
-long_fixed_sum += fixed_price;
+        // Add the newest price
+        short_fixed_sum += fixed_price;
+        long_fixed_sum += fixed_price;
 
-// Remove the oldest price from short window
-if (i >= SHORT_WINDOW) {
-    short_fixed_sum -= trades[i - SHORT_WINDOW].price;
-}
+        // Remove the oldest price from short window
+        if (trade_count + 1 >= SHORT_WINDOW) {
+            short_fixed_sum -= trades[trade_count - SHORT_WINDOW].price;
+        }
 
-// Remove the oldest price from long window
-if (i >= LONG_WINDOW) {
-    long_fixed_sum -= trades[i - LONG_WINDOW].price;
-}
+        // Remove the oldest price from long window
+        if (trade_count + 1 >= LONG_WINDOW) {
+            long_fixed_sum -= trades[trade_count - LONG_WINDOW].price;
+        }
+            
+        // ===== FIXED-POINT BUY / SELL CROSSOVER =====
+
+        if (trade_count + 1 == LONG_WINDOW){
+            prev_above = 0;
+        }
+        else if (trade_count + 1 >= LONG_WINDOW) {
+            long long current_diff = short_fixed_sum * LONG_WINDOW - long_fixed_sum * SHORT_WINDOW;
+            int above = (current_diff > 0);
+
+            // NEW CODE COMPARING T/F VALUES, T IF DELTA IS > 0, ELSE F
+            if (has_prev_fixed_diff) {
+                if (!prev_above && above){
+                    signal = 1;  // BUY
+                    buy_count++;
+                }
+                else if (prev_above && !above){
+                    signal = -1; // SELL
+                    sell_count++;
+                }
+                else {
+                    signal = 0;
+                }
+            }
+
+            prev_above = above;
+            has_prev_fixed_diff = 1;
+        }
+
+            // OLD CODE COMPARING DELTA VALUES INSTEAD OF T/F VALUES
+                // if (prev_fixed_diff <= 0 && current_diff > 0) {
+                //     signal = 1;  // BUY
+                //     buy_count++;
+                // }
+                // else if (prev_fixed_diff >= 0 && current_diff < 0) {
+                //     signal = -1; // SELL
+                //     sell_count++;
+                // }
+
+            // prev_fixed_diff = current_diff;
+            // has_prev_fixed_diff = 1;
     
-// ===== FIXED-POINT BUY / SELL CROSSOVER =====
+        // Store signal for printing later
+            // Store signal for printing later
+        trades[trade_count].signal = signal;
 
-int signal = 0;
-
-if (trade_count >= LONG_WINDOW) {
-
-    long long current_diff =
-        short_fixed_sum * LONG_WINDOW
-        - long_fixed_sum * SHORT_WINDOW;
-
-    if (has_prev_fixed_diff) {
-
-        if (prev_fixed_diff <= 0 && current_diff > 0) {
-            signal = 1;  // BUY
-            buy_count++;
-        }
-        else if (prev_fixed_diff >= 0 && current_diff < 0) {
-            signal = -1; // SELL
-            sell_count++;
-        }
-    }
-
-    prev_fixed_diff = current_diff;
-    has_prev_fixed_diff = 1;
-}
-
-// Store signal for printing later
-    // Store signal for printing later
-    trades[i].signal = signal;
-
-    trade_count++;
-
-} // End of processing for loop
+    } // End of processing for loop
 
 // END TIMER
-long long end_ns = now_ns();
+    long long end_ns = now_ns();
 
-// Calculate processing time
-double elapsed_ms = (end_ns - start_ns) / 1000000.0;
+    // Calculate processing time
+    double elapsed_ms = (end_ns - start_ns) / 1000000.0;
 
-printf("Processing time: %.3f ms\n", elapsed_ms);
 
-// Print all BUY and SELL signals
-printf("\n--- FIXED-POINT BUY / SELL SIGNALS ---\n");
+    // Print all BUY and SELL signals
+    printf("\n--- FIXED-POINT BUY / SELL SIGNALS ---\n");
 
-for (size_t i = 0; i < total_trades; i++) {
+    for (size_t i = 0; i < total_trades; i++) {
 
-    if (trades[i].signal != 0) {
+        if (trades[i].signal != 0) {
 
-        printf("Trade %zu: %s Price: %.8f\n",
-               i + 1,
-               trades[i].signal == 1 ? "BUY" : "SELL",
-               (double)trades[i].price / PRICE_SCALE);
+            printf("Trade %zu: %s Price: %.8f\n",
+                i + 1,
+                trades[i].signal == 1 ? "BUY" : "SELL",
+                (double)trades[i].price / PRICE_SCALE);
+        }
     }
-}
 
-fclose(fp);
-
+    fclose(fp);
     if (ohlc_trades > 0) save_ohlc_bar();
 
     //Signal Sumary
     printf("\n--- Signal Summary ---\n");
     printf("Total BUY Signals: %d\n", buy_count);
     printf("Total SELL Signals: %d\n", sell_count);
+
+    printf("Processing time: %.3f ms\n", elapsed_ms);
+
 
     //print_all_ohlc();
 

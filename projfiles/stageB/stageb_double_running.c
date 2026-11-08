@@ -151,18 +151,22 @@ printf("Loaded %zu trades into memory\n", total_trades);
 
 long long start_ns = now_ns();
 
+
 // STAGE B: Step 4 - Process trades from memory
 double short_sum = 0.0;
 double long_sum = 0.0;
 
-double prev_d = 0.0;
-int has_prev_d = 0;
-for (size_t i = 0; i < total_trades; i++) {
 
-t = trades[i].ts_us;
-p = trades[i].price;
-q = trades[i].qty;
-is_buy = trades[i].is_buy;
+int has_prev_d = 0;
+int signal = 0;
+int prev_above;
+
+for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
+
+t = trades[trade_count].ts_us;
+p = trades[trade_count].price;
+q = trades[trade_count].qty;
+is_buy = trades[trade_count].is_buy;
 
         //vwap function
        double current_vwap = vwap(p, q, &pq_sum, &q_sum);
@@ -178,47 +182,49 @@ update_ohlc(p, t);
         long_sum += p;
 
         // Remove the oldest price from short window
-        if (i >= SHORT_WINDOW) {
-            short_sum -= trades[i - SHORT_WINDOW].price;
+        if (trade_count + 1 >= SHORT_WINDOW) {
+            short_sum -= trades[trade_count - SHORT_WINDOW].price;
         }
 
         // Remove the oldest price from long window
-        if (i >= LONG_WINDOW) {
-            long_sum -= trades[i - LONG_WINDOW].price;
+        if (trade_count + 1 >= LONG_WINDOW) {
+            long_sum -= trades[trade_count - LONG_WINDOW].price;
         }
 
         // ===== DOUBLE BUY / SELL CROSSOVER =====
 
-        int signal = 0;
-
-        if (trade_count >= LONG_WINDOW) {
+        if (trade_count + 1 == LONG_WINDOW){
+            prev_above = 0;
+        }
+        else if (trade_count + 1 >= LONG_WINDOW) {
 
             double short_sma = short_sum / SHORT_WINDOW;
             double long_sma = long_sum / LONG_WINDOW;
 
             double current_d = short_sma - long_sma;
+            int above = (current_d > 0);
+
 
             if (has_prev_d) {
-
-                if (prev_d <= 0.0 && current_d > 0.0) {
+                if (!prev_above && above){
                     signal = 1;  // BUY
                     buy_count++;
                 }
-                else if (prev_d >= 0.0 && current_d < 0.0) {
+                else if (prev_above && !above){
                     signal = -1; // SELL
                     sell_count++;
                 }
+                else {
+                    signal = 0;
+                }
             }
-
-            prev_d = current_d;
+            prev_above = above;
             has_prev_d = 1;
         }
 
 // Store signal for printing later
     // Store signal for printing later
-    trades[i].signal = signal;
-
-    trade_count++;
+    trades[trade_count].signal = signal;
 
 } // End of processing for loop
 

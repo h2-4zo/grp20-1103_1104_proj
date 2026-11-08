@@ -124,29 +124,39 @@ void update_ohlc(double price, long long time_us)
 }
 
 // Update SMA whenever a new trade arrives
-void update_sma(double price)
-{
-    int short_index = trade_count % SHORT_WINDOW;
-    int long_index = trade_count % LONG_WINDOW;
+// void update_sma(double price)
+// {
+//     int short_index = trade_count % SHORT_WINDOW;
+//     int long_index = trade_count % LONG_WINDOW;
 
-    short_sum -= short_prices[short_index];
-    long_sum -= long_prices[long_index];
+//     short_sum -= short_prices[short_index];
+//     long_sum -= long_prices[long_index];
 
-    short_prices[short_index] = price;
-    long_prices[long_index] = price;
+//     short_prices[short_index] = price;
+//     long_prices[long_index] = price;
 
-    short_sum += price;
-    long_sum += price;
+//     short_sum += price;
+//     long_sum += price;
 
-    trade_count++;
+//     trade_count++;
 
-    if (trade_count >= SHORT_WINDOW) {
-        short_sma = short_sum / SHORT_WINDOW;
+//     if (trade_count >= SHORT_WINDOW) {
+//         short_sma = short_sum / SHORT_WINDOW;
+//     }
+
+//     if (trade_count >= LONG_WINDOW) {
+//         long_sma = long_sum / LONG_WINDOW;
+//     }
+// }
+
+double update_sma_static(double price, int trade_count, double buf[], int window){
+    int index = trade_count % window;
+    buf[index] = price;
+    double sum = 0;
+    for (int i=0; i<window; i++){
+        sum += buf[i];
     }
-
-    if (trade_count >= LONG_WINDOW) {
-        long_sma = long_sum / LONG_WINDOW;
-    }
+    return sum;
 }
 
 // Open the plotting data file
@@ -252,8 +262,14 @@ int main(void)
         update_ohlc(p, t);
 
         //sma function
-        update_sma(p);
+        // update_sma(p);
+        short_sum = update_sma_static(p,trade_count, short_prices, SHORT_WINDOW);
+        if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
 
+        long_sum = update_sma_static(p,trade_count, long_prices, LONG_WINDOW);
+        if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
+
+        
         int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
 
         // Crossover logic starts once LONG_WINDOW is full
@@ -290,6 +306,7 @@ int main(void)
             short_sma, 
             long_sma, 
             signal == 1 ? "BUY" : signal == -1 ? "SELL" : " ");
+        trade_count++;
 
     }
 

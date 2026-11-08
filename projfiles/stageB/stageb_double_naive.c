@@ -151,21 +151,23 @@ trades[total_trades].is_buy = is_buy;
 
 printf("Loaded %zu trades into memory\n", total_trades);
 
-long long start_ns = now_ns();
 
-double prev_d = 0.0;
 int has_prev_d = 0;
+int signal = 0;
+int prev_above;
 
 double short_sum = 0.0, long_sum = 0.0;
 double short_sma = 0.0, long_sma = 0.0;
 double short_prices[SHORT_WINDOW] = {0};
 double long_prices[LONG_WINDOW] = {0};
 
-for (size_t i = 0; i < total_trades; i++) {
-    t = trades[i].ts_us;
-    p = trades[i].price;
-    q = trades[i].qty;
-    is_buy = trades[i].is_buy;
+long long start_ns = now_ns();
+
+for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
+    t = trades[trade_count].ts_us;
+    p = trades[trade_count].price;
+    q = trades[trade_count].qty;
+    is_buy = trades[trade_count].is_buy;
 
         //vwap functions
         double current_vwap = vwap(p,q, &pq_sum, &q_sum);
@@ -181,8 +183,8 @@ for (size_t i = 0; i < total_trades; i++) {
         double long_sma = 0.0;
 
         // Calculate SHORT SMA
-        if (i + 1 >= SHORT_WINDOW) {
-            for (size_t j = i + 1 - SHORT_WINDOW; j <= i; j++) {
+        if (trade_count + 1 >= SHORT_WINDOW) {
+            for (size_t j = trade_count + 1 - SHORT_WINDOW; j <= trade_count; j++) {
                 short_sum += trades[j].price;
             }
 
@@ -190,8 +192,8 @@ for (size_t i = 0; i < total_trades; i++) {
         }
 
         // Calculate LONG SMA
-        if (i + 1 >= LONG_WINDOW) {
-            for (size_t j = i + 1 - LONG_WINDOW; j <= i; j++) {
+        if (trade_count + 1 >= LONG_WINDOW) {
+            for (size_t j = trade_count + 1 - LONG_WINDOW; j <= trade_count; j++) {
                 long_sum += trades[j].price;
             }
 
@@ -200,32 +202,35 @@ for (size_t i = 0; i < total_trades; i++) {
 
         // ===== DOUBLE BUY / SELL =====
 
-        int signal = 0;
-
-        if (i + 1 >= LONG_WINDOW) {
+        if (trade_count + 1 == LONG_WINDOW){
+            prev_above = 0;
+        }
+        else if (trade_count + 1 >= LONG_WINDOW) {
 
             double current_d = short_sma - long_sma;
+            if (fabs(current_d) < 1e-6) current_d = 0.0;  
+            int above = (current_d > 0);
 
             if (has_prev_d) {
-
-                if (prev_d <= 0.0 && current_d > 0.0) {
-                    signal = 1;
+                if (!prev_above && above){
+                    signal = 1;  // BUY
                     buy_count++;
                 }
-                else if (prev_d >= 0.0 && current_d < 0.0) {
-                    signal = -1;
+                else if (prev_above && !above){
+                    signal = -1; // SELL
                     sell_count++;
+                }
+                else {
+                    signal = 0;
                 }
             }
 
-            prev_d = current_d;
+            prev_above = above;
             has_prev_d = 1;
         }
 
-        trades[i].signal = signal;
+        trades[trade_count].signal = signal;
 
-       
-trade_count++;
 
 } // End of for loop
 
@@ -234,6 +239,20 @@ long long end_ns = now_ns();
 
 // Calculate processing time
 double elapsed_ms = (end_ns - start_ns) / 1000000.0;
+
+// Print all BUY and SELL signals
+printf("\n--- FIXED-POINT BUY / SELL SIGNALS ---\n");
+
+for (size_t i = 0; i < total_trades; i++) {
+
+    if (trades[i].signal != 0) {
+
+        printf("Trade %zu: %s Price: %.8f\n",
+            i + 1,
+            trades[i].signal == 1 ? "BUY" : "SELL",trades[i].price);
+    }
+}
+
 
 printf("Processing time: %.3f ms\n", elapsed_ms);
 
