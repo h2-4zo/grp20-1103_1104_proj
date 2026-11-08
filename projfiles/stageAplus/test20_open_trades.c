@@ -72,20 +72,24 @@ int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy)
         }
         return 1;
         
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-        // if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
-        //             price, qty, ts, maker)==4){                     // reading line by line
-        //     *is_buy = (maker[0] == 'F' || maker[0] == 'f') ? 1 : 0;
-        //     return 1;
-        // }
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-
     }
     return 0;
 }
 
+int old_read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
+    char line[256];
+    char maker[16];
+
+    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
+        if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
+                    price, qty, ts, maker)==4){                     // reading line by line
+            *is_buy = (maker[0] == 'F' || maker[0] == 'f') ? 1 : 0;
+            return 1;
+        }
+
+    }
+    return 0;
+}
 
 
 int main(void)
