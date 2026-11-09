@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <math.h>
 #include "../timing.h"
 #include "../led.h"
 #include "../trade_io.c"
@@ -10,7 +11,9 @@
 #define LONG_WINDOW 200
 
 #define MAX_BARS 90000          /* Maximum 1-second bars in a day */
-#define FILE_NAME "../stageB/stress_full.csv"
+// #define FILE_NAME "../stageB/stress_full.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
+
 
 typedef struct {
     long long second;
@@ -33,7 +36,7 @@ double prev_d = 0.0;
 int has_prev_d = 0;
 int buy_count = 0;
 int sell_count = 0;
-
+int prev_above = 0;
 // OHLC state
 long long ohlc_second = -1;
 double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;
@@ -125,31 +128,61 @@ update_ohlc(p, t);
         int signal = 0;
 
 // Check crossover only when long SMA is available
-if (trade_count >= LONG_WINDOW - 1) {
-
-    double current_d = short_sma - long_sma;
-
-    if (has_prev_d) {
-        if (prev_d <= 0.0 && current_d > 0.0) {
-            signal = 1;     // BUY
+        if (trade_count + 1 == LONG_WINDOW){
+            prev_above = 0;
         }
-        else if (prev_d >= 0.0 && current_d < 0.0) {
-            signal = -1;    // SELL
+        else if (trade_count + 1 >= LONG_WINDOW) {
+
+            double current_d = short_sma - long_sma;
+            // if (fabs(current_d) < 1e-6) current_d = 0.0;  
+            int above = (current_d > 0);
+
+
+            if (has_prev_d) {
+                if (!prev_above && above){
+                    signal = 1;  // BUY
+                    buy_count++;
+                }
+                else if (prev_above && !above){
+                    signal = -1; // SELL
+                    sell_count++;
+                }
+                else {
+                    signal = 0;
+                }
+            }
+            prev_above = above;
+            has_prev_d = 1;
         }
-    }
 
-    prev_d = current_d;
-    has_prev_d = 1;
-}
 
-// Count signals
-if (signal == 1) {
-    buy_count++;
-}
-else if (signal == -1) {
-    sell_count++;
-}
+// if (trade_count >= LONG_WINDOW) {
 
+//     double current_d = short_sma - long_sma;
+
+//     if (has_prev_d) {
+//         if (prev_d <= 0.0 && current_d > 0.0) {
+//             signal = 1;     // BUY
+//         }
+//         else if (prev_d >= 0.0 && current_d < 0.0) {
+//             signal = -1;    // SELL
+//         }
+//     }
+
+//     prev_d = current_d;
+//     has_prev_d = 1;
+// }
+
+// // Count signals
+// if (signal == 1) {
+//     buy_count++;
+// }
+// else if (signal == -1) {
+//     sell_count++;
+// }
+    // if (signal != 0){
+    //     printf("%d %s\n", trade_count + 1, signal == 1 ? "BUY" : "SELL");
+    // }
     trade_count++;
 
 } // END of while (next_trade()) loop
@@ -179,7 +212,7 @@ for (int i = 0; i < num_bars; i++) {
         (double)(end_time - start_time) / trade_count;
 }
 
-    printf("=== Version 0 (Baseline) Execution Results ===\n");
+    printf("=== Execution Results ===\n");
     printf("Processed Trades : %d\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);

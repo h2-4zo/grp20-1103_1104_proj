@@ -202,6 +202,8 @@ update_ohlc(p, t);
             double long_sma = long_sum / LONG_WINDOW;
 
             double current_d = short_sma - long_sma;
+            if (fabs(current_d) < 1e-6) current_d = 0.0;  
+
             int above = (current_d > 0);
 
 

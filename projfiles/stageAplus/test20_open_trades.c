@@ -55,13 +55,7 @@ int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy)
         int field = 1;
         while (tok != NULL){
 
-            // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
-            
-            // if (field == 2){*price = atof(tok);}       //price
-            // else if (field == 3){*qty = atof(tok);}  //qty
-            // else if (field == 5){*ts = atoll(tok);}  //time
-
-            if (field == 2){*price = my_atof(tok);}       //price
+            if (field == 2){*price = my_atof(tok);}     //price
             else if (field == 3){*qty = my_atof(tok);}  //qty
             else if (field == 5){*ts = my_atoll(tok);}  //time
 
@@ -75,6 +69,14 @@ int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy)
     }
     return 0;
 }
+            // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
+            
+            // if (field == 2){*price = atof(tok);}     //price
+            // else if (field == 3){*qty = atof(tok);}  //qty
+            // else if (field == 5){*ts = atoll(tok);}  //time
+
+
+
 
 int old_read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
     char line[256];
