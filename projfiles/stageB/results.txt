@@ -1,0 +1,101 @@
+==============================
+Running ./stageB_V0 ...
+==============================
+trade_io: reading ../csv_files/stress_full.csv
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 4589.6770 ms
+Avg Time/Trade  : 514.02 ns
+
+==============================
+Running ./stageB_V1_O2 ...
+==============================
+trade_io: reading ../csv_files/stress_full.csv
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 3577.5220 ms
+Avg Time/Trade  : 400.67 ns
+
+==============================
+Running ./stageB_V1_O3 ...
+==============================
+trade_io: reading ../csv_files/stress_full.csv
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 3583.1830 ms
+Avg Time/Trade  : 401.30 ns
+
+==============================
+Running ./stageB_V2_O2 ...
+==============================
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 2104.0840 ms
+Avg Time/Trade  : 235.65 ns
+
+==============================
+Running ./stageB_V3_O2 ...
+==============================
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 1162.5890 ms
+Avg Time/Trade  : 130.20 ns
+
+==============================
+Running ./stageB_V4_O2 ...
+==============================
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 1198.6470 ms
+Avg Time/Trade  : 134.24 ns
+
+==============================
+Running ./stageB_V5_O2 ...
+==============================
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10201
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+Total Time       : 72.9830 ms
+Avg Time/Trade  : 8.17 ns
+

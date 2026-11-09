@@ -14,7 +14,7 @@ int sell_count = 0;
 void signal_check(double short_sma, double long_sma, int *signal){
     
     double current_d = short_sma - long_sma;
-    // if (fabs(current_d) < 1e-6) current_d = 0.0;  
+    if (fabs(current_d) < 1e-6) current_d = 0.0;  
 
     int above = (current_d > 0);
 

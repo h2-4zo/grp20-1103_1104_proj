@@ -3,6 +3,10 @@
 
 
 #define MAX_BARS 90000          /* a day has at most 86,400 one-second bars */
+#define MAX_TRADES 12000000UL
+#define PRICE_SCALE 100LL
+
+
 
 #ifndef PLOT_START
 #define PLOT_START 29815
@@ -17,10 +21,18 @@ typedef struct {
     int trades;
 } OHLCBar;
 
+typedef struct {
+    long long ts;
+    long long price;
+    double qty;
+    int is_buy;
+    int signal;
+} Trade;
+
 // OHLC Functions
 void save_ohlc_bar(void);
 void write_all_ohlc(void);
-void update_ohlc(long long price, long long time_us);
+void update_ohlc(double price, long long time_us);
 void print_all_ohlc(void);
 
 //GNUPlot Functions
@@ -39,7 +51,8 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
 // signal functions
 void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal);
 // Global Value
-extern OHLCBar bars[MAX_BARS];         
+extern OHLCBar bars[MAX_BARS]; 
+static Trade trades[MAX_TRADES];
 extern int num_bars;
 extern int ohlc_trades;
 

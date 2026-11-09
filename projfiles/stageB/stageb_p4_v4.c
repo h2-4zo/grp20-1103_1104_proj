@@ -149,7 +149,7 @@ int main(void)
         vwap_checksum += current_vwap;
 
 
-        update_ohlc(p, t);
+        update_ohlc((double)p/PRICE_SCALE, t);
 
         //SHORT SMA
         update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);         // UNCOMMENT THIS FOR RUNNING SMA CALCULATION

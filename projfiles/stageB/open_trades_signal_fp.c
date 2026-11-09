@@ -13,7 +13,7 @@ int sell_count = 0;
 
 void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal){
     
-    double current_d = short_sum/short_w - long_sum/long_w;
+    long long current_d = short_sum * long_w - long_sum * short_w;
     // if (fabs(current_d) < 1e-6) current_d = 0.0;  
 
     int above = (current_d > 0);

@@ -47,7 +47,7 @@ void write_all_ohlc(void)
 }
 
 /* Update the one-second bar with a new trade */
-void update_ohlc(long long price, long long time_us)
+void update_ohlc(double price, long long time_us)
 {
     long long sec = time_us / 1000000;      /* integer division drops the microseconds */
 
