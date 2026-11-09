@@ -14,7 +14,7 @@
 #define SHORT_WINDOW 35
 #define LONG_WINDOW 200
 
-#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+#define FILE_NAME "stress_full.csv"
 #define MAX_TRADES 12000000UL
 
 typedef struct {
