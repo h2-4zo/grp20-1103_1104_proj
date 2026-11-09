@@ -257,7 +257,7 @@ for (int i = 0; i < num_bars; i++) {
         (double)(end_time - start_time) / trade_count;
 }
 
-    printf("=== Version 0 (Baseline) Execution Results ===\n");
+    printf("=== Version 2 Execution Results ===\n");
     printf("Processed Trades : %d\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
