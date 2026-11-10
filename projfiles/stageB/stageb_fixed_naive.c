@@ -14,7 +14,7 @@
 #define SHORT_WINDOW 35
 #define LONG_WINDOW 200
 
-#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
 #define MAX_TRADES 12000000UL
 #define PRICE_SCALE 100000000LL
 
@@ -164,6 +164,8 @@ int main(void)
 
         //vwap function
         double current_vwap = vwap(p,q, &pq_sum, &q_sum);
+        (void)current_vwap;
+
 
         update_ohlc(p, t);
 

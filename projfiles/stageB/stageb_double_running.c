@@ -14,7 +14,7 @@
 #define SHORT_WINDOW 35
 #define LONG_WINDOW 200
 
-#define FILE_NAME "stress_full.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
 #define MAX_TRADES 12000000UL
 
 typedef struct {
@@ -120,9 +120,6 @@ int main(void)
     double q;
     int is_buy;
 
-    // Number of trades processed
-    int trade_count = 1;
-
     //VWAP sum of pq and sum of q
     double pq_sum = 0, q_sum = 0;
 
@@ -131,48 +128,48 @@ int main(void)
     // STAGE B: Step 3 - Load all trades into memory
     size_t total_trades = 0;
 
-while (read_trade(fp, &t, &p, &q, &is_buy)) {
+    while (read_trade(fp, &t, &p, &q, &is_buy)) {
 
-    if (total_trades >= MAX_TRADES) {
-        printf("Error: Too many trades!\n");
-        fclose(fp);
-        return 1;
+        if (total_trades >= MAX_TRADES) {
+            printf("Error: Too many trades!\n");
+            fclose(fp);
+            return 1;
+        }
+
+        trades[total_trades].ts_us = t;
+        trades[total_trades].price = p;
+        trades[total_trades].qty = q;
+        trades[total_trades].is_buy = is_buy;
+
+            total_trades++;
     }
 
-trades[total_trades].ts_us = t;
-trades[total_trades].price = p;
-trades[total_trades].qty = q;
-trades[total_trades].is_buy = is_buy;
+    printf("Loaded %zu trades into memory\n", total_trades);
 
-    total_trades++;
-}
-
-printf("Loaded %zu trades into memory\n", total_trades);
-
-long long start_ns = now_ns();
+    long long start_ns = now_ns();
 
 
-// STAGE B: Step 4 - Process trades from memory
-double short_sum = 0.0;
-double long_sum = 0.0;
+    // STAGE B: Step 4 - Process trades from memory
+    double short_sum = 0.0;
+    double long_sum = 0.0;
 
 
-int has_prev_d = 0;
-int signal = 0;
-int prev_above;
+    int has_prev_d = 0;
+    int signal = 0;
+    int prev_above;
 
-for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
+    for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
 
-t = trades[trade_count].ts_us;
-p = trades[trade_count].price;
-q = trades[trade_count].qty;
-is_buy = trades[trade_count].is_buy;
+        t = trades[trade_count].ts_us;
+        p = trades[trade_count].price;
+        q = trades[trade_count].qty;
+        is_buy = trades[trade_count].is_buy;
 
         //vwap function
-       double current_vwap = vwap(p, q, &pq_sum, &q_sum);
-    (void)current_vwap;
+        double current_vwap = vwap(p, q, &pq_sum, &q_sum);
+        (void)current_vwap;
 
-update_ohlc(p, t);
+        update_ohlc(p, t);
 
 
         // ===== DOUBLE RUNNING-SUM SMA =====
@@ -224,30 +221,30 @@ update_ohlc(p, t);
             has_prev_d = 1;
         }
 
-// Store signal for printing later
     // Store signal for printing later
-    trades[trade_count].signal = signal;
+        // Store signal for printing later
+        trades[trade_count].signal = signal;
 
-} // End of processing for loop
+    } // End of processing for loop
 
-// END TIMER
-long long end_ns = now_ns();
+    // END TIMER
+    long long end_ns = now_ns();
 
-// Calculate processing time
-double elapsed_ms = (end_ns - start_ns) / 1000000.0;
+    // Calculate processing time
+    double elapsed_ms = (end_ns - start_ns) / 1000000.0;
 
-printf("Processing time: %.3f ms\n", elapsed_ms);
+    printf("Processing time: %.3f ms\n", elapsed_ms);
 
-fclose(fp);
+    fclose(fp);
 
-if (ohlc_trades > 0) save_ohlc_bar();
+    if (ohlc_trades > 0) save_ohlc_bar();
 
-// Signal Summary
-printf("\n--- Signal Summary ---\n");
-printf("Total BUY Signals: %d\n", buy_count);
-printf("Total SELL Signals: %d\n", sell_count);
+    // Signal Summary
+    printf("\n--- Signal Summary ---\n");
+    printf("Total BUY Signals: %d\n", buy_count);
+    printf("Total SELL Signals: %d\n", sell_count);
 
-return 0;
+    return 0;
 
 
     

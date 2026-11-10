@@ -2,9 +2,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "open_trades_fp.h"
-
-
+#include <math.h>
+#include "open_trades.h"
 
 OHLCBar bars[MAX_BARS];         
 int num_bars = 0;
@@ -14,6 +13,11 @@ int ohlc_trades = 0;
 long long ohlc_second = -1;
 double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;
 
+int above = 0;
+int prev_above = 0;
+int has_prev_d = 0; // Tracks if previous d_t exists
+int buy_count = 0;
+int sell_count = 0;
 
 
 /* Store the bar that has just finished */
@@ -79,4 +83,54 @@ void print_all_ohlc(void)
     }
 }
 
+void signal_check(double short_sma, double long_sma, int *signal){
+    
+    double current_d = short_sma - long_sma;
+    if (fabs(current_d) < 1e-6) current_d = 0.0;  
+
+    int above = (current_d > 0);
+
+    if (has_prev_d) {
+        if (!prev_above && above) {
+            buy_count++;
+            *signal = 1; // BUY
+        } 
+        else if (prev_above && !above) {
+            sell_count++;
+            *signal = -1; // SELL
+        }
+        
+    }
+    // Save current d_t for the next trade iteration
+    prev_above = above;
+    has_prev_d = 1;
+
+    // return new_signal;
+}
+
+
+//VWAP function: calculate VWAP for each new trade
+double vwap(double new_p, double new_q, double *pq_sum, double *q_sum){
+    *pq_sum += new_p*new_q;
+    *q_sum += new_q;
+
+    return *pq_sum/ *q_sum ;
+}
+
+void update_sma_running(double price, int trade_count, double *buf, double *sum, int window){
+    int index = trade_count % window;
+    *sum -= buf[index];
+    buf[index] = price;
+    *sum += price;
+}
+
+
+void update_sma_static(double price, int trade_count, double *buf, double *sum, int window){
+    int index = trade_count % window;
+    buf[index] = price;
+    *sum = 0;
+    for (int i=0; i<window; i++){
+        *sum += buf[i];
+    }
+}
 

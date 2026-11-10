@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "open_trades.h"
+#include "open_trades_fp.h"
 
 
 
@@ -14,6 +14,11 @@ int ohlc_trades = 0;
 long long ohlc_second = -1;
 double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;
 
+int above = 0;
+int prev_above = 0;
+int has_prev_d = 0; // Tracks if previous d_t exists
+int buy_count = 0;
+int sell_count = 0;
 
 
 /* Store the bar that has just finished */
@@ -76,6 +81,58 @@ void print_all_ohlc(void)
         printf("%-12lld %-15.8f %-15.8f %-15.8f %-15.8f %d\n",
                bars[i].second, bars[i].open, bars[i].high,
                bars[i].low, bars[i].close, bars[i].trades);
+    }
+}
+
+
+void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal){
+    
+    long long current_d = short_sum * long_w - long_sum * short_w;
+    // if (fabs(current_d) < 1e-6) current_d = 0.0;  
+
+    int above = (current_d > 0);
+
+    if (has_prev_d) {
+        if (!prev_above && above) {
+            buy_count++;
+            *signal = 1; // BUY
+        } 
+        else if (prev_above && !above) {
+            sell_count++;
+            *signal = -1; // SELL
+        }
+        
+    }
+    // Save current d_t for the next trade iteration
+    prev_above = above;
+    has_prev_d = 1;
+
+    // return new_signal;
+}
+
+
+//VWAP function: calculate VWAP for each new trade
+double vwap(double new_p, double new_q, double *pq_sum, double *q_sum){
+    *pq_sum += new_p*new_q;
+    *q_sum += new_q;
+
+    return *pq_sum/ *q_sum ;
+}
+
+void update_sma_running(long long price, int trade_count, long long *buf, long long *sum, int window){
+    int index = trade_count % window;
+    *sum -= buf[index];
+    buf[index] = price;
+    *sum += price;
+}
+
+
+void update_sma_static(long long price, int trade_count, long long *buf, long long *sum, int window){
+    int index = trade_count % window;
+    buf[index] = price;
+    *sum = 0;
+    for (int i=0; i<window; i++){
+        *sum += buf[i];
     }
 }
 

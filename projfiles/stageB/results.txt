@@ -1,3 +1,58 @@
+gcc -Wall -Wextra -I.. -O2  stageb_double_naive.c open_trades.c -o stageB_double_naive_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_double_running.c open_trades.c -o stageB_double_running_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_fixed_naive.c open_trades.c -o stageB_fixed_naive_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_fixed_running.c open_trades.c -o stageB_fixed_running_O2 -lm
+gcc -Wall -Wextra -I.. -O0  stageb_p4_v1.c trade_io.c -o stageB_V0 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_p4_v1.c trade_io.c -o stageB_V1_O2 -lm
+gcc -Wall -Wextra -I.. -O3  stageb_p4_v1.c trade_io.c -o stageB_V1_O3 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_p4_v2.c open_trades.c -o stageB_V2_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_p4_v3.c open_trades.c -o stageB_V3_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_p4_v4.c open_trades_fp.c -o stageB_V4_O2 -lm
+gcc -Wall -Wextra -I.. -O2  stageb_p4_v5.c open_trades_fp.c -o stageB_V5_O2 -lm
+==============================
+Running ./stageB_double_naive_O2 ...
+==============================
+trade               price              qty is_buy             VWAP        SMA_short         SMA_long signal
+Loaded 8928944 trades into memory
+Processing time: 826.442 ms
+
+--- Signal Summary ---
+Total BUY Signals: 10200
+Total SELL Signals: 10201
+
+==============================
+Running ./stageB_double_running_O2 ...
+==============================
+trade               price              qty is_buy             VWAP        SMA_short         SMA_long signal
+Loaded 8928944 trades into memory
+Processing time: 44.472 ms
+
+--- Signal Summary ---
+Total BUY Signals: 10200
+Total SELL Signals: 10201
+
+==============================
+Running ./stageB_fixed_naive_O2 ...
+==============================
+trade               price              qty is_buy             VWAP        SMA_short         SMA_long signal
+Loaded 8928944 trades into memory
+Processing time: 233.442 ms
+
+--- Signal Summary ---
+Total BUY Signals: 10200
+Total SELL Signals: 10201
+
+==============================
+Running ./stageB_fixed_running_O2 ...
+==============================
+trade               price              qty is_buy             VWAP        SMA_short         SMA_long signal
+Loaded 8928944 trades into memory
+
+--- Signal Summary ---
+Total BUY Signals: 10200
+Total SELL Signals: 10201
+Processing time: 59.044 ms
+
 ==============================
 Running ./stageB_V0 ...
 ==============================
@@ -10,8 +65,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 4589.6770 ms
-Avg Time/Trade  : 514.02 ns
+Total Time       : 4450.6530 ms
+Avg Time/Trade  : 498.45 ns
 
 ==============================
 Running ./stageB_V1_O2 ...
@@ -25,8 +80,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 3577.5220 ms
-Avg Time/Trade  : 400.67 ns
+Total Time       : 3507.7000 ms
+Avg Time/Trade  : 392.85 ns
 
 ==============================
 Running ./stageB_V1_O3 ...
@@ -40,8 +95,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 3583.1830 ms
-Avg Time/Trade  : 401.30 ns
+Total Time       : 3514.6380 ms
+Avg Time/Trade  : 393.62 ns
 
 ==============================
 Running ./stageB_V2_O2 ...
@@ -54,8 +109,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 2104.0840 ms
-Avg Time/Trade  : 235.65 ns
+Total Time       : 1959.4920 ms
+Avg Time/Trade  : 219.45 ns
 
 ==============================
 Running ./stageB_V3_O2 ...
@@ -68,8 +123,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 1162.5890 ms
-Avg Time/Trade  : 130.20 ns
+Total Time       : 1120.2300 ms
+Avg Time/Trade  : 125.46 ns
 
 ==============================
 Running ./stageB_V4_O2 ...
@@ -82,8 +137,8 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 1198.6470 ms
-Avg Time/Trade  : 134.24 ns
+Total Time       : 1104.9910 ms
+Avg Time/Trade  : 123.75 ns
 
 ==============================
 Running ./stageB_V5_O2 ...
@@ -96,6 +151,6 @@ Final VWAP       : 76718.67569936
 VWAP Checksum    : 675575276774.53076172
 Total OHLC Bars  : 84888
 OHLC Checksum    : 26030120451.18246460
-Total Time       : 72.9830 ms
-Avg Time/Trade  : 8.17 ns
+Total Time       : 58.5600 ms
+Avg Time/Trade  : 6.56 ns
 

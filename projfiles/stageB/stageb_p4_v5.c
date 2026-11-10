@@ -58,47 +58,6 @@ static long long my_atofixed(const char *p)
     return whole * PRICE_SCALE + frac;
 }
 
-
-// int read_trade(FILE *fp, long long *ts, long long *price, double *qty, int *is_buy){
-    // char line[256];
-    
-    // while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
-
-    //     char *tok = strtok(line, ",\n");
-    //     int field = 1;
-    //     while (tok != NULL){
-
-    //         // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
-            
-    //         // if (field == 2){*price = atof(tok);}     //price
-    //         // else if (field == 3){*qty = atof(tok);}  //qty
-    //         // else if (field == 5){*ts = atoll(tok);}  //time
-
-    //         if (field == 2){*price = my_atofixed(tok);}     //price
-    //         else if (field == 3){*qty = my_atof(tok);}  //qty
-    //         else if (field == 5){*ts = my_atoll(tok);}  //time
-
-    //         else if (field == 6){*is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0;}  //is_buy
-    //         field++;
-    //         tok = strtok(NULL, ",\n");
-            
-    //     }
-    //     return 1;
-        
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-        // if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
-        //             price, qty, ts, maker)==4){                     // reading line by line
-        //     *is_buy = (maker[0] == 'F' || maker[0] == 'f') ? 1 : 0;
-        //     return 1;
-        // }
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-
-//     }
-//     return 0;
-// }
-
 int read_trades(FILE *fp, Trade *tr){
     char line[256];
     
@@ -135,7 +94,6 @@ int main(void)
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
-    // if (!plot_init()) { fclose(fp); return 1; }
 
     double current_vwap;
     double vwap_checksum=0;
@@ -149,9 +107,6 @@ int main(void)
     // Running sums
     long long short_sum = 0.0, long_sum = 0.0;
 
-    // Calculated SMA values
-    // double short_sma = 0.0, long_sma = 0.0;
-
     // Circular arrays for storing recent prices
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
 
@@ -164,12 +119,11 @@ int main(void)
 
     for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
 
-    // while (read_trade(fp, &t, &p, &q, &is_buy)){
         //vwap function
         current_vwap = vwap((double)trades[trade_count].price/PRICE_SCALE,trades[trade_count].qty, &pq_sum, &q_sum);
         vwap_checksum += current_vwap;
 
-
+        //OHLC calculation function
         update_ohlc((double)trades[trade_count].price/PRICE_SCALE, trades[trade_count].ts);
 
         //SHORT SMA
@@ -179,11 +133,8 @@ int main(void)
         update_sma_running(trades[trade_count].price, trade_count, long_prices, &long_sum, LONG_WINDOW);            // UNCOMMENT THIS FOR RUNNING SMA CALCULATION
 
         // Crossover logic starts once LONG_WINDOW is full
-
         if (trade_count + 1 > LONG_WINDOW) {
             signal_check(short_sum, long_sum, SHORT_WINDOW, LONG_WINDOW, &trades[trade_count].signal);
-            // GNUPlot write to signals.dat
-            // plot_write(trade_count, p, short_sma, long_sma, signal);
         }
 
     }
@@ -223,31 +174,6 @@ int main(void)
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
     printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
-
-
-
-    // //Total Trade Count
-    // printf("\nTotal Trade Count: %ld", trade_count-1);
-
-    // //Signal Sumary
-    // printf("\n--- Signal Summary ---\n");
-    // printf("Total BUY Signals: %d\n", buy_count);
-    // printf("Total SELL Signals: %d\n", sell_count);
-
-    // //VWAP Summary
-    // printf("\nfinal VWAP: %.8f\n", current_vwap);
-
-    // //SMA Summary
-    // printf("Final Short SMA: %.8f\n", short_sma);
-    // printf("Final Long SMA: %.8f\n", long_sma);
-    // printf("OHLC bars: %d\n", num_bars);
-    
-    // printf("Amount of time taken: %.3f ms\n\n", (long long)(end-start) / 1e6);
-
-
-    //OHLC text file generation
-    // write_all_ohlc();
-    // printf("Generated ohlc.txt\n");
 
 
     return 0;

@@ -4,7 +4,7 @@
 #include <math.h>
 #include "../timing.h"
 #include "../led.h"
-#include "../trade_io.c"
+#include "trade_io.h"
 
 // Assigned Group 20 SMA windows for stress_full.csv
 #define SHORT_WINDOW 35
@@ -101,16 +101,16 @@ int main(void) {
 
     double vwap_checksum = 0.0;  // Track calculated VWAP values
 
-uint64_t start_time = now_ns();
+    uint64_t start_time = now_ns();
 
-while (next_trade()) {
+    while (next_trade()) {
         double p = trade_price();
         double q = trade_qty();
         long long t = trade_time();
 
         double current_vwap = vwap(p, q);
-vwap_checksum += current_vwap;
-update_ohlc(p, t);
+        vwap_checksum += current_vwap;
+        update_ohlc(p, t);
 
         // Naive window summation
         short_sum = update_sma_static(p, trade_count, short_prices, SHORT_WINDOW);
@@ -125,7 +125,6 @@ update_ohlc(p, t);
             long_sma = long_sum / LONG_WINDOW;
         }
 
-        int signal = 0;
 
 // Check crossover only when long SMA is available
         if (trade_count + 1 == LONG_WINDOW){
@@ -136,6 +135,8 @@ update_ohlc(p, t);
             double current_d = short_sma - long_sma;
             if (fabs(current_d) < 1e-6) current_d = 0.0;  
             int above = (current_d > 0);
+            int signal = 0;
+
 
 
             if (has_prev_d) {
@@ -147,42 +148,12 @@ update_ohlc(p, t);
                     signal = -1; // SELL
                     sell_count++;
                 }
-                else {
-                    signal = 0;
-                }
             }
             prev_above = above;
             has_prev_d = 1;
         }
 
 
-// if (trade_count >= LONG_WINDOW) {
-
-//     double current_d = short_sma - long_sma;
-
-//     if (has_prev_d) {
-//         if (prev_d <= 0.0 && current_d > 0.0) {
-//             signal = 1;     // BUY
-//         }
-//         else if (prev_d >= 0.0 && current_d < 0.0) {
-//             signal = -1;    // SELL
-//         }
-//     }
-
-//     prev_d = current_d;
-//     has_prev_d = 1;
-// }
-
-// // Count signals
-// if (signal == 1) {
-//     buy_count++;
-// }
-// else if (signal == -1) {
-//     sell_count++;
-// }
-    // if (signal != 0){
-    //     printf("%d %s\n", trade_count + 1, signal == 1 ? "BUY" : "SELL");
-    // }
     trade_count++;
 
 } // END of while (next_trade()) loop

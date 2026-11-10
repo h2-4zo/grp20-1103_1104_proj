@@ -14,7 +14,7 @@
 #define SHORT_WINDOW 35
 #define LONG_WINDOW 200
 
-#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
 #define MAX_TRADES 12000000UL
 #define PRICE_SCALE 100000000LL
 
@@ -169,6 +169,8 @@ int main(void)
 
         //vwap function
         double current_vwap = vwap(p, q, &pq_sum, &q_sum);
+        (void)current_vwap;
+
 
         update_ohlc(p, t);
 
@@ -218,22 +220,7 @@ int main(void)
             prev_above = above;
             has_prev_fixed_diff = 1;
         }
-
-            // OLD CODE COMPARING DELTA VALUES INSTEAD OF T/F VALUES
-                // if (prev_fixed_diff <= 0 && current_diff > 0) {
-                //     signal = 1;  // BUY
-                //     buy_count++;
-                // }
-                // else if (prev_fixed_diff >= 0 && current_diff < 0) {
-                //     signal = -1; // SELL
-                //     sell_count++;
-                // }
-
-            // prev_fixed_diff = current_diff;
-            // has_prev_fixed_diff = 1;
-    
         // Store signal for printing later
-            // Store signal for printing later
         trades[trade_count].signal = signal;
 
     } // End of processing for loop
@@ -244,20 +231,6 @@ int main(void)
     // Calculate processing time
     double elapsed_ms = (end_ns - start_ns) / 1000000.0;
 
-
-    // Print all BUY and SELL signals
-    printf("\n--- FIXED-POINT BUY / SELL SIGNALS ---\n");
-
-    for (size_t i = 0; i < total_trades; i++) {
-
-        if (trades[i].signal != 0) {
-
-            printf("Trade %zu: %s Price: %.8f\n",
-                i + 1,
-                trades[i].signal == 1 ? "BUY" : "SELL",
-                (double)trades[i].price / PRICE_SCALE);
-        }
-    }
 
     fclose(fp);
     if (ohlc_trades > 0) save_ohlc_bar();
