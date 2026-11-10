@@ -52,7 +52,8 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
 void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal);
 // Global Value
 extern OHLCBar bars[MAX_BARS]; 
-static Trade trades[MAX_TRADES];
+// static Trade trades[MAX_TRADES];
+extern Trade *trades;
 extern int num_bars;
 extern int ohlc_trades;
 
