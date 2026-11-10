@@ -2,9 +2,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "timing.h"
-#include "led.h"
+#include "../timing.h"
+#include "../led.h"
 #include "stagec_test.h"
+#include "replay.h"
 
 
 
@@ -86,7 +87,7 @@ int read_trades(FILE *fp, Trade *tr){
 // --------------------------------------------------------------------------
 
 
-int main(void)
+int main(int argc, char *argv[])
 {
     uint64_t start_time, end_time;
 
@@ -188,6 +189,14 @@ int main(void)
     printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
     printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));
 
+    // Stage C - Replay functionality
+    // replay_run(trades, total_trades, 1.0,    600LL * 1000000LL, "REAL TIME (10 min)", 1);
+    // replay_run(trades, total_trades, 100.0,  0, "100x full day",  0);
+    // replay_run(trades, total_trades, 1000.0, 0, "1000x full day", 0);
+    double speed = (argc > 1) ? atof(argv[1]) : 1000.0;        // speed multiplier
+    long long max_sim_s = (argc > 2) ? atoll(argv[2]) : 0;     // 0 = whole file
+    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", 1);
+    
     free(trades);
     trades = NULL;
     return 0;

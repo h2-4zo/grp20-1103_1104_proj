@@ -136,4 +136,10 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
     }
 }
 
-
+// Reset engine state - Stage C Part 2
+void reset_engine_state(void)
+{
+    num_bars = 0;  ohlc_trades = 0;  ohlc_second = -1;
+    has_prev_d = 0;  prev_above = 0;
+    buy_count = 0;  sell_count = 0;
+}
