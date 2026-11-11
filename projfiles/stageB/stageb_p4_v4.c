@@ -72,21 +72,14 @@ static char *next_field(char **save)
 }
 
 
-int read_trade(FILE *fp, long long *ts, long long *price, double *qty, int *is_buy){
+int read_trades(FILE *fp, long long *ts, long long *price, double *qty, int *is_buy){
     char line[256];
     
-    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
-        char *save = line;                  /* where next_field continues from */
+    while (fgets(line, sizeof line, fp) !=NULL){// check whether line is null
+        char *save = line;
         char *tok;
         int field = 1;
-               // check whether line is null
         while ((tok = next_field(&save)) != NULL){
-
-            // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
-            
-            // if (field == 2){*price = atof(tok);}     //price
-            // else if (field == 3){*qty = atof(tok);}  //qty
-            // else if (field == 5){*ts = atoll(tok);}  //time
 
             if (field == 2){*price = my_atofixed(tok);}     //price
             else if (field == 3){*qty = my_atof(tok);}  //qty
@@ -98,16 +91,6 @@ int read_trade(FILE *fp, long long *ts, long long *price, double *qty, int *is_b
         }
         return 1;
         
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-        // if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
-        //             price, qty, ts, maker)==4){                     // reading line by line
-        //     *is_buy = (maker[0] == 'F' || maker[0] == 'f') ? 1 : 0;
-        //     return 1;
-        // }
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-
     }
     return 0;
 }
@@ -155,7 +138,7 @@ int main(void)
     start_time = now_ns();   
 
 
-    while (read_trade(fp, &t, &p, &q, &is_buy)){
+    while (read_trades(fp, &t, &p, &q, &is_buy)){
         //vwap function
         current_vwap = vwap((double)p/PRICE_SCALE,q, &pq_sum, &q_sum);
         vwap_checksum += current_vwap;

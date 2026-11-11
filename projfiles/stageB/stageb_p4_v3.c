@@ -57,14 +57,13 @@ static char *next_field(char **save)
     return tok;
 }
 
-int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
+int read_trades(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
     char line[256];
     
     while (fgets(line, sizeof line, fp) !=NULL){     
-        char *save = line;                  /* where next_field continues from */
+        char *save = line;
         char *tok;
         int field = 1;
-               // check whether line is null
         while ((tok = next_field(&save)) != NULL){
 
             // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
@@ -139,7 +138,7 @@ int main(void)
     start_time = now_ns();   
 
 
-    while (read_trade(fp, &t, &p, &q, &is_buy)){
+    while (read_trades(fp, &t, &p, &q, &is_buy)){
         //vwap function
         current_vwap = vwap(p,q, &pq_sum, &q_sum);
         vwap_checksum += current_vwap;

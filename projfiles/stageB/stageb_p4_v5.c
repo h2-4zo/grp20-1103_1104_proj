@@ -74,12 +74,11 @@ static char *next_field(char **save)
 int read_trades(FILE *fp, Trade *tr){
     char line[256];
     
-    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
+    while (fgets(line, sizeof line, fp) !=NULL){    // check whether line is null
 
-        char *save = line;                  /* where next_field continues from */
+        char *save = line;
         char *tok;
         int field = 1;
-               // check whether line is null
         while ((tok = next_field(&save)) != NULL){
 
 

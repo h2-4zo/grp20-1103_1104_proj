@@ -61,14 +61,29 @@ static long long my_atofixed(const char *p)
     return whole * PRICE_SCALE + frac;
 }
 
+static char *next_field(char **save)
+{
+    char *p = *save;
+    if (p == NULL) return NULL;
+    while (*p == ',' || *p == '\n') p++;
+    if (*p == '\0') { *save = NULL; return NULL; }
+    char *tok = p;
+    while (*p && *p != ',' && *p != '\n') p++;
+    if (*p) { *p = '\0'; *save = p + 1; } else *save = NULL;
+    return tok;
+}
+
+
 int read_trades(FILE *fp, Trade *tr){
     char line[256];
     
-    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
+    while (fgets(line, sizeof line, fp) !=NULL){    // check whether line is null
 
-        char *tok = strtok(line, ",\n");
+        char *save = line;
+        char *tok;
         int field = 1;
-        while (tok != NULL){
+        while ((tok = next_field(&save)) != NULL){
+
 
             if (field == 2){tr->price = my_atofixed(tok);}     //price
             else if (field == 3){tr->qty = my_atof(tok);}  //qty
@@ -76,14 +91,12 @@ int read_trades(FILE *fp, Trade *tr){
 
             else if (field == 6){tr->is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0;}  //is_buy
             field++;
-            tok = strtok(NULL, ",\n");
             
         }
         return 1;
     }
     return 0;
 }
-
 
 // --------------------------------------------------------------------------
 
