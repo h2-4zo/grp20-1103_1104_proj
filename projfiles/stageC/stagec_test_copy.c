@@ -101,7 +101,7 @@ int read_trades(FILE *fp, Trade *tr){
 
 int main(int argc, char *argv[])
 {
-    uint64_t start_time, end_time;
+    uint64_t replay_start_time, replay_end_time, start_time, end_time;
 
     // open_trades(FILE_NAME);     // OLD CODE
 
@@ -207,8 +207,15 @@ int main(int argc, char *argv[])
     // replay_run(trades, total_trades, 1000.0, 0, "1000x full day", 0);
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;        // speed multiplier
     long long max_sim_s = (argc > 2) ? atoll(argv[2]) : 0;     // 0 = whole file
-    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", 1);
-    
+    int verbose = (argc > 3) ? atoi(argv[3]) : 0;      // 1 = signals, colour and LED
+    // start time
+    replay_start_time = now_ns();  
+    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", verbose);
+    replay_end_time = now_ns(); 
+    double replay_elapsed_s = (double)(replay_end_time - replay_start_time) / 1e9;
+
+    printf("Replay Time       : %.4f s\n", replay_elapsed_s);
+
     free(trades);
     trades = NULL;
     return 0;
