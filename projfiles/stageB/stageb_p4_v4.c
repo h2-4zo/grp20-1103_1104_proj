@@ -59,15 +59,28 @@ static long long my_atofixed(const char *p)
     return whole * PRICE_SCALE + frac;
 }
 
+static char *next_field(char **save)
+{
+    char *p = *save;
+    if (p == NULL) return NULL;
+    while (*p == ',' || *p == '\n') p++;
+    if (*p == '\0') { *save = NULL; return NULL; }
+    char *tok = p;
+    while (*p && *p != ',' && *p != '\n') p++;
+    if (*p) { *p = '\0'; *save = p + 1; } else *save = NULL;
+    return tok;
+}
+
 
 int read_trade(FILE *fp, long long *ts, long long *price, double *qty, int *is_buy){
     char line[256];
     
     while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
-
-        char *tok = strtok(line, ",\n");
+        char *save = line;                  /* where next_field continues from */
+        char *tok;
         int field = 1;
-        while (tok != NULL){
+               // check whether line is null
+        while ((tok = next_field(&save)) != NULL){
 
             // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
             
@@ -81,7 +94,6 @@ int read_trade(FILE *fp, long long *ts, long long *price, double *qty, int *is_b
 
             else if (field == 6){*is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0;}  //is_buy
             field++;
-            tok = strtok(NULL, ",\n");
             
         }
         return 1;
