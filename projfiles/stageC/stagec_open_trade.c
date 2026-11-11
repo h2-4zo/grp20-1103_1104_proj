@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "stagec_test.h"
+#include "open_trades_fp.h"
 
 
 
@@ -85,29 +85,17 @@ void print_all_ohlc(void)
 }
 
 
-void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal){
-    
-    long long current_d = short_sum * long_w - long_sum * short_w;
-    // if (fabs(current_d) < 1e-6) current_d = 0.0;  
+static long long prev_d = 0;
 
-    int above = (current_d > 0);
+void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal){
+    long long d = short_sum * long_w - long_sum * short_w;
 
     if (has_prev_d) {
-        if (!prev_above && above) {
-            buy_count++;
-            *signal = 1; // BUY
-        } 
-        else if (prev_above && !above) {
-            sell_count++;
-            *signal = -1; // SELL
-        }
-        
+        if      (prev_d <= 0 && d > 0) { buy_count++;  *signal =  1; }   /* BUY  */
+        else if (prev_d >= 0 && d < 0) { sell_count++; *signal = -1; }   /* SELL */
     }
-    // Save current d_t for the next trade iteration
-    prev_above = above;
+    prev_d = d;
     has_prev_d = 1;
-
-    // return new_signal;
 }
 
 
@@ -136,10 +124,4 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
     }
 }
 
-// Reset engine state - Stage C Part 2
-void reset_engine_state(void)
-{
-    num_bars = 0;  ohlc_trades = 0;  ohlc_second = -1;
-    has_prev_d = 0;  prev_above = 0;
-    buy_count = 0;  sell_count = 0;
-}
+
