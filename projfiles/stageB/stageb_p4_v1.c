@@ -12,7 +12,7 @@
 
 #define MAX_BARS 90000          /* Maximum 1-second bars in a day */
 // #define FILE_NAME "../stageB/stress_full.csv"
-#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
 
 
 typedef struct {

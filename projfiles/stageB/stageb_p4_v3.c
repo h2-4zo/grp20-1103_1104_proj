@@ -11,10 +11,10 @@
 // --------------------TEST3000 VALUES------------------------------------------------------
 
 //dev_1M uses SMA windows of 35 and 200
-#define SHORT_WINDOW 3
-#define LONG_WINDOW 5
+#define SHORT_WINDOW 35
+#define LONG_WINDOW 200
 
-#define FILE_NAME "../csv_files/test20_grp20.csv"
+#define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 
 
