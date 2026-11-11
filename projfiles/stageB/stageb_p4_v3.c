@@ -160,7 +160,7 @@ int main(void)
 
         // Crossover logic starts once LONG_WINDOW is full
 
-        if (trade_count > LONG_WINDOW) {
+        if (trade_count >= LONG_WINDOW) {
             signal_check(short_sma, long_sma, &signal);
             // GNUPlot write to signals.dat
             // plot_write(trade_count, p, short_sma, long_sma, signal);

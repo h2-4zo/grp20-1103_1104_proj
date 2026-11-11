@@ -36,7 +36,6 @@ double prev_d = 0.0;
 int has_prev_d = 0;
 int buy_count = 0;
 int sell_count = 0;
-int prev_above = 0;
 // OHLC state
 long long ohlc_second = -1;
 double ohlc_open = 0.0, ohlc_high = 0.0, ohlc_low = 0.0, ohlc_close = 0.0;

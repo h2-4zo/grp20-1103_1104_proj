@@ -160,7 +160,7 @@ int main(void)
 
         // Crossover logic starts once LONG_WINDOW is full
 
-        if (trade_count > LONG_WINDOW) {
+        if (trade_count >= LONG_WINDOW) {
             signal_check(short_sum, long_sum, SHORT_WINDOW, LONG_WINDOW, &signal);
             void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal);
 

@@ -126,6 +126,8 @@ int main(void)
     //VWAP sum of pq and sum of q
     double pq_sum = 0, q_sum = 0;
 
+    long long prev_d = 0;
+
 
     // STAGE B: Step 3 - Load all trades into memory
     size_t total_trades = 0;
@@ -148,8 +150,6 @@ int main(void)
 
     printf("Loaded %zu trades into memory\n", total_trades);
 
-    int prev_above;
-    int has_prev_fixed_diff = 0;
     int signal = 0;
 
     long long start_ns = now_ns();
@@ -191,30 +191,22 @@ int main(void)
         // ===== FIXED-POINT BUY / SELL =====
 
 
-        if (trade_count + 1 == LONG_WINDOW){
-            prev_above = 0;
-        }
-        else if (trade_count + 1 >= LONG_WINDOW) {
-            long long current_diff = short_fixed_sum * LONG_WINDOW - long_fixed_sum * SHORT_WINDOW;
-            int above = (current_diff > 0);
+        // Remove the oldest price from long window
+        if (trade_count + 1 >= LONG_WINDOW) {
+        // ===== FIXED-POINT BUY / SELL CROSSOVER =====
 
-            // NEW CODE COMPARING T/F VALUES, T IF DELTA IS > 0, ELSE F
-            if (has_prev_fixed_diff) {
-                if (!prev_above && above){
-                    signal = 1;  // BUY
-                    buy_count++;
+            long long current_d = short_fixed_sum * LONG_WINDOW - long_fixed_sum * SHORT_WINDOW;
+                // Crossover: first possible signal is at trade N_long + 1
+            if (trade_count + 1 >= LONG_WINDOW) {                 /* 1-based number; no special case */
+                // double current_d = short_sma - long_sma;          /* fixed versions: the long long cross-multiplied diff */
+                int signal=0;
+                if (has_prev_d) {
+                    if      (prev_d <= 0.0 && current_d > 0.0) { signal =  1; buy_count++;  }
+                    else if (prev_d >= 0.0 && current_d < 0.0) { signal = -1; sell_count++; }
                 }
-                else if (prev_above && !above){
-                    signal = -1; // SELL
-                    sell_count++;
-                }
-                else {
-                    signal = 0;
-                }
+                prev_d = current_d;
+                has_prev_d = 1;
             }
-
-            prev_above = above;
-            has_prev_fixed_diff = 1;
         }
 
         trades[trade_count].signal = signal;
