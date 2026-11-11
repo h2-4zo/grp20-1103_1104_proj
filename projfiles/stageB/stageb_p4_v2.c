@@ -45,15 +45,26 @@ static long long my_atoll(const char *p)
     return v;
 }
 
+static char *next_field(char **save)
+{
+    char *p = *save;
+    if (p == NULL) return NULL;
+    while (*p == ',' || *p == '\n') p++;
+    if (*p == '\0') { *save = NULL; return NULL; }
+    char *tok = p;
+    while (*p && *p != ',' && *p != '\n') p++;
+    if (*p) { *p = '\0'; *save = p + 1; } else *save = NULL;
+    return tok;
+}
 
-int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
+int read_trades(FILE *fp, long long *ts, double *price, double *qty, int *is_buy){
     char line[256];
     
-    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
-
-        char *tok = strtok(line, ",\n");
+    while (fgets(line, sizeof line, fp) !=NULL){     
+        char *save = line;
+        char *tok;
         int field = 1;
-        while (tok != NULL){
+        while ((tok = next_field(&save)) != NULL){
 
             // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
             
@@ -65,14 +76,12 @@ int read_trade(FILE *fp, long long *ts, double *price, double *qty, int *is_buy)
             else if (field == 3){*qty = my_atof(tok);}  //qty
             else if (field == 5){*ts = my_atoll(tok);}  //time
 
-            else if (field == 6){*is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0;}  //is_buy
+            else if (field == 6){*is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0; break;}  //is_buy
             field++;
-            tok = strtok(NULL, ",\n");
             
         }
         return 1;
         
-
         //-----------------------------OLD SSCANF----------------------------------------------------
         // if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
         //             price, qty, ts, maker)==4){                     // reading line by line
@@ -129,7 +138,7 @@ int main(void)
     start_time = now_ns();   
 
 
-    while (read_trade(fp, &t, &p, &q, &is_buy)){
+    while (read_trades(fp, &t, &p, &q, &is_buy)){
         //vwap function
         current_vwap = vwap(p,q, &pq_sum, &q_sum);
         vwap_checksum += current_vwap;

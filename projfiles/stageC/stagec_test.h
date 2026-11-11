@@ -63,4 +63,7 @@ extern int has_prev_d; // Tracks if previous d_t exists
 extern int buy_count;
 extern int sell_count;
 
+// Reset engine state - Stage C Part 2
+void reset_engine_state(void);
+
 #endif
