@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "timing.h"
 #include "led.h"
 #include "open_trades.h"
@@ -11,10 +12,10 @@
 // --------------------TEST3000 VALUES------------------------------------------------------
 
 //dev_1M uses SMA windows of 35 and 200
-#define SHORT_WINDOW 35
-#define LONG_WINDOW 200
+#define SHORT_WINDOW 3
+#define LONG_WINDOW 5
 
-#define FILE_NAME "../csv_files/stress_full.csv"
+#define FILE_NAME "../csv_files/test20_grp20.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 
 
@@ -130,6 +131,10 @@ int main(void)
     // Calculated SMA values
     double short_sma = 0.0, long_sma = 0.0;
 
+    // Previous crossover difference (signed), for BUY/SELL detection
+    double prev_d = 0.0;
+    int has_prev_d = 0;
+
     // Circular arrays for storing recent prices
     double short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
 
@@ -158,10 +163,10 @@ int main(void)
 
         int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
 
-        // Crossover logic starts once LONG_WINDOW is full
+        // d exists from trade N_long onward (trade_count starts at 1), first signal at N_long + 1
+        if (trade_count >= LONG_WINDOW) {
+         signal_check(short_sma, long_sma, &signal);
 
-        if (trade_count > LONG_WINDOW) {
-            signal_check(short_sma, long_sma, &signal);
             // GNUPlot write to signals.dat
             // plot_write(trade_count, p, short_sma, long_sma, signal);
         }
@@ -169,13 +174,12 @@ int main(void)
         trade_count++;
     }
 
-    fclose(fp);
+    if (ohlc_trades > 0) save_ohlc_bar();
 
     // end time
     end_time = now_ns();
 
-    if (ohlc_trades > 0) save_ohlc_bar();
-
+    fclose(fp);
 
     double ohlc_checksum = 0.0;
 

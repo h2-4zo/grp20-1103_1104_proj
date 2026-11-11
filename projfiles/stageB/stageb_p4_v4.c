@@ -14,7 +14,7 @@
 #define SHORT_WINDOW 35
 #define LONG_WINDOW 200
 
-#define FILE_NAME "../csv_files/stress_full.csv"
+#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 #define PRICE_SCALE 100LL
 
@@ -171,12 +171,12 @@ int main(void)
         trade_count++;
     }
 
-    fclose(fp);
+    if (ohlc_trades > 0) save_ohlc_bar();
 
     // end time
     end_time = now_ns();
 
-    if (ohlc_trades > 0) save_ohlc_bar();
+    fclose(fp);
 
 
     double ohlc_checksum = 0.0;

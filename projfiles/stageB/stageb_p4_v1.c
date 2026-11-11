@@ -12,7 +12,7 @@
 
 #define MAX_BARS 90000          /* Maximum 1-second bars in a day */
 // #define FILE_NAME "../stageB/stress_full.csv"
-#define FILE_NAME "../csv_files/stress_full.csv"
+#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 
 
 typedef struct {
@@ -126,32 +126,18 @@ int main(void) {
         }
 
 
-// Check crossover only when long SMA is available
-        if (trade_count + 1 == LONG_WINDOW){
-            prev_above = 0;
-        }
-        else if (trade_count + 1 >= LONG_WINDOW) {
-
-            double current_d = short_sma - long_sma;
-            if (fabs(current_d) < 1e-6) current_d = 0.0;  
-            int above = (current_d > 0);
-            int signal = 0;
-
-
-
+    // Crossover: first possible signal is at trade N_long + 1
+        if (trade_count + 1 >= LONG_WINDOW) {                 /* 1-based number; no special case */
+            double current_d = short_sma - long_sma;          /* fixed versions: the long long cross-multiplied diff */
+            if (fabs(current_d) < 1e-6) current_d = 0.0;      /* double versions only */
+            int signal=0;
             if (has_prev_d) {
-                if (!prev_above && above){
-                    signal = 1;  // BUY
-                    buy_count++;
-                }
-                else if (prev_above && !above){
-                    signal = -1; // SELL
-                    sell_count++;
-                }
+                if      (prev_d <= 0.0 && current_d > 0.0) { signal =  1; buy_count++;  }
+                else if (prev_d >= 0.0 && current_d < 0.0) { signal = -1; sell_count++; }
             }
-            prev_above = above;
+            prev_d = current_d;
             has_prev_d = 1;
-        }
+}
 
 
     trade_count++;

@@ -83,29 +83,18 @@ void print_all_ohlc(void)
     }
 }
 
-void signal_check(double short_sma, double long_sma, int *signal){
-    
-    double current_d = short_sma - long_sma;
-    if (fabs(current_d) < 1e-6) current_d = 0.0;  
+static double prev_d = 0.0;
 
-    int above = (current_d > 0);
+void signal_check(double short_sma, double long_sma, int *signal){
+    double d = short_sma - long_sma;
+    if (fabs(d) < 1e-6) d = 0.0;          /* noise is an exact tie */
 
     if (has_prev_d) {
-        if (!prev_above && above) {
-            buy_count++;
-            *signal = 1; // BUY
-        } 
-        else if (prev_above && !above) {
-            sell_count++;
-            *signal = -1; // SELL
-        }
-        
+        if      (prev_d <= 0.0 && d > 0.0) { buy_count++;  *signal =  1; }
+        else if (prev_d >= 0.0 && d < 0.0) { sell_count++; *signal = -1; }
     }
-    // Save current d_t for the next trade iteration
-    prev_above = above;
+    prev_d = d;
     has_prev_d = 1;
-
-    // return new_signal;
 }
 
 
