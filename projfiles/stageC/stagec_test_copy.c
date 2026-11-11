@@ -60,22 +60,34 @@ static long long my_atofixed(const char *p)
     return whole * PRICE_SCALE + frac;
 }
 
+static char *next_field(char **save)
+{
+    char *p = *save;
+    if (p == NULL) return NULL;
+    while (*p == ',' || *p == '\n') p++;
+    if (*p == '\0') { *save = NULL; return NULL; }
+    char *tok = p;
+    while (*p && *p != ',' && *p != '\n') p++;
+    if (*p) { *p = '\0'; *save = p + 1; } else *save = NULL;
+    return tok;
+}
+
 int read_trades(FILE *fp, Trade *tr){
     char line[256];
     
-    while (fgets(line, sizeof line, fp) !=NULL){                    // check whether line is null
+    while (fgets(line, sizeof line, fp) !=NULL){    // check whether line is null
 
-        char *tok = strtok(line, ",\n");
+        char *save = line;
+        char *tok;
         int field = 1;
-        while (tok != NULL){
+        while ((tok = next_field(&save)) != NULL){
+
 
             if (field == 2){tr->price = my_atofixed(tok);}     //price
             else if (field == 3){tr->qty = my_atof(tok);}  //qty
             else if (field == 5){tr->ts = my_atoll(tok);}  //time
-
             else if (field == 6){tr->is_buy = (tok[0] == 'F' || tok[0] == 'f') ? 1 : 0;}  //is_buy
             field++;
-            tok = strtok(NULL, ",\n");
             
         }
         return 1;
@@ -89,7 +101,7 @@ int read_trades(FILE *fp, Trade *tr){
 
 int main(int argc, char *argv[])
 {
-    uint64_t start_time, end_time;
+    uint64_t replay_start_time, replay_end_time, start_time, end_time;
 
     // open_trades(FILE_NAME);     // OLD CODE
 
@@ -195,8 +207,15 @@ int main(int argc, char *argv[])
     // replay_run(trades, total_trades, 1000.0, 0, "1000x full day", 0);
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;        // speed multiplier
     long long max_sim_s = (argc > 2) ? atoll(argv[2]) : 0;     // 0 = whole file
-    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", 1);
-    
+    int verbose = (argc > 3) ? atoi(argv[3]) : 0;      // 1 = signals, colour and LED
+    // start time
+    replay_start_time = now_ns();  
+    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", verbose);
+    replay_end_time = now_ns(); 
+    double replay_elapsed_s = (double)(replay_end_time - replay_start_time) / 1e9;
+
+    printf("Replay Time       : %.4f s\n", replay_elapsed_s);
+
     free(trades);
     trades = NULL;
     return 0;
