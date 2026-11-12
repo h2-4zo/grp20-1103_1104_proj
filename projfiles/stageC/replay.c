@@ -1,11 +1,10 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include "../timing.h"
 #include "replay.h"
-
-#define SHORT_WINDOW_R 35      /* keep identical to your main.c windows */
-#define LONG_WINDOW_R  200
+#include "stagec_open_trade.h"
 
 /* ------------------------------------------------------------------
  * wait_until: block until now_ns() >= target_ns.
@@ -34,18 +33,21 @@ static void wait_until(uint64_t target_ns)
 /* ------------------------------------------------------------------
  * replay_run: paced replay of an in-memory trade array.
  * ------------------------------------------------------------------ */
-void replay_run(Trade *trades, size_t n, double speed,
+void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
                 long long max_sim_us, const char *label, int verbose)
 {
-    if (n == 0 || speed <= 0.0) return;
+    if (trades == NULL || n == 0 || speed <= 0.0) return;
 
     reset_engine_state();               /* clear globals from earlier runs */
 
     /* indicator state (same as main.c) */
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
-    long long short_prices[SHORT_WINDOW_R] = {0};
-    long long long_prices[LONG_WINDOW_R]   = {0};
+    long long *short_prices = calloc(short_w, sizeof(long long));
+    long long *long_prices  = calloc(long_w,  sizeof(long long));
+    if (short_prices == NULL || long_prices == NULL) {
+        perror("calloc"); free(short_prices); free(long_prices); return;
+    }
 
     /* statistics */
     double   lat_sum_ns = 0.0;          /* release -> decision done */
@@ -78,10 +80,11 @@ void replay_run(Trade *trades, size_t n, double speed,
 
         vwap(price, trades[i].qty, &pq_sum, &q_sum);
         update_ohlc(price, trades[i].ts);
-        update_sma_running(trades[i].price, (int)i, short_prices, &short_sum, SHORT_WINDOW_R);
-        update_sma_running(trades[i].price, (int)i, long_prices,  &long_sum,  LONG_WINDOW_R);
-        if (i + 1 > LONG_WINDOW_R)
-            signal_check(short_sum, long_sum, SHORT_WINDOW_R, LONG_WINDOW_R, &trades[i].signal);
+        update_sma_running(trades[i].price, (int)i, short_prices, &short_sum, short_w);
+        update_sma_running(trades[i].price, (int)i, long_prices,  &long_sum,  long_w);
+        if (i + 1 >= (size_t)long_w)
+            signal_check(short_sum, long_sum, short_w, long_w, &trades[i].signal);
+
 
         uint64_t done_ns = now_ns();
         int64_t lag  = (int64_t)(woke_ns - release_ns);   /* lateness / backlog */
@@ -139,4 +142,7 @@ void replay_run(Trade *trades, size_t n, double speed,
     printf("Worst latency     : %lld ns\n", (long long)lat_max_ns);
     printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);
     printf("Final VWAP        : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
+
+    free(short_prices);
+    free(long_prices);
 }

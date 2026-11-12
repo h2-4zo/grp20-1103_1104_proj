@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-#include "open_trades_fp.h"
+#include "stagec_open_trade.h"
 
 
 
@@ -122,6 +122,14 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
     for (int i=0; i<window; i++){
         *sum += buf[i];
     }
+}
+
+// Stage C Part 2: Reset the engine state to initial values
+void reset_engine_state(void)
+{
+    num_bars = 0;  ohlc_trades = 0;  ohlc_second = -1;
+    has_prev_d = 0;  prev_d = 0;
+    buy_count = 0;  sell_count = 0;
 }
 
 

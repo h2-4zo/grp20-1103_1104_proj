@@ -107,15 +107,16 @@ int main(void)
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
-
+    // VWAP calculation variables
     double current_vwap;
     double vwap_checksum=0;
+
+    //VWAP sum of pq and sum of q
+    double pq_sum = 0, q_sum = 0;
 
     // Number of trades processed
     size_t total_trades = 0;
 
-    //VWAP sum of pq and sum of q
-    double pq_sum = 0, q_sum = 0;
 
     // Running sums
     long long short_sum = 0.0, long_sum = 0.0;
@@ -134,7 +135,7 @@ int main(void)
     }
     fclose(fp);
 
-        // start time
+    // start time
     start_time = now_ns(); 
 
     for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
@@ -169,11 +170,10 @@ int main(void)
 
     }
 
-    if (ohlc_trades > 0) save_ohlc_bar();
-
     // end time
     end_time = now_ns();
 
+    if (ohlc_trades > 0) save_ohlc_bar();
 
     double ohlc_checksum = 0.0;
 

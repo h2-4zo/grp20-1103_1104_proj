@@ -2,7 +2,7 @@
 #define REPLAY_H
 
 #include <stddef.h>
-#include "stagec_test.h"   /* Trade, PRICE_SCALE, engine functions */
+#include "stagec_open_trade.h"   /* Trade, PRICE_SCALE, engine functions */
 
 /*
  * Replay trades in timestamp order at a chosen speed.
@@ -14,7 +14,9 @@
  *   label       : text printed in the report
  *   verbose     : 1 = print every signal (only sensible at low speed)
  */
-void replay_run(Trade *trades, size_t n, double speed,
-                long long max_sim_us, const char *label, int verbose);
+
+void replay_run(Trade *trades, size_t n, int short_w, int long_w,
+                double speed, long long max_sim_us,
+                const char *label, int verbose);
 
 #endif

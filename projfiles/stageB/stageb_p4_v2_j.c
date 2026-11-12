@@ -231,13 +231,13 @@ else if (signal == -1) {
     trade_count++;
 
 } // END of while (next_trade()) loop
+uint64_t end_time = now_ns();
 
 // Save final OHLC bar
 if (ohlc_trades > 0) {
     save_ohlc_bar();
 }
 
-uint64_t end_time = now_ns();
 fclose(fp);
 
 double ohlc_checksum = 0.0;

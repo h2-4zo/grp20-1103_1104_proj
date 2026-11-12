@@ -171,10 +171,10 @@ int main(void)
         trade_count++;
     }
 
-    if (ohlc_trades > 0) save_ohlc_bar();
-
     // end time
     end_time = now_ns();
+    
+    if (ohlc_trades > 0) save_ohlc_bar();
 
     fclose(fp);
 
