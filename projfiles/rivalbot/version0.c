@@ -2,9 +2,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
-#include "../timing.h"
-#include "../led.h"
-#include "trade_io.h"
+#include "timing.h"
+#include "led.h"
+#include "../trade_io.h"
 
 // Assigned Group 20 SMA windows for stress_full.csv
 #define SHORT_WINDOW 35
