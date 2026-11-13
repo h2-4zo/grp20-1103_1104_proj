@@ -5,6 +5,8 @@
 #include "timing.h"
 #include "led.h"
 #include "../trade_io.h"
+#include "rivalbot.h"
+
 
 // Assigned Group 20 SMA windows for stress_full.csv
 #define SHORT_WINDOW 35
@@ -100,12 +102,15 @@ int main(void) {
 
     double vwap_checksum = 0.0;  // Track calculated VWAP values
 
-    uint64_t start_time = now_ns();
+    // uint64_t start_time = now_ns();
+    rival_init(200000);
 
     while (next_trade()) {
+        uint64_t t0 = now_ns();            // before reading: V0 parses every trade itself
         double p = trade_price();
         double q = trade_qty();
         long long t = trade_time();
+        int signal = 0;
 
         double current_vwap = vwap(p, q);
         vwap_checksum += current_vwap;
@@ -129,20 +134,23 @@ int main(void) {
         if (trade_count + 1 >= LONG_WINDOW) {                 /* 1-based number; no special case */
             double current_d = short_sma - long_sma;          /* fixed versions: the long long cross-multiplied diff */
             if (fabs(current_d) < 1e-6) current_d = 0.0;      /* double versions only */
-            int signal=0;
             if (has_prev_d) {
                 if      (prev_d <= 0.0 && current_d > 0.0) { signal =  1; buy_count++;  }
                 else if (prev_d >= 0.0 && current_d < 0.0) { signal = -1; sell_count++; }
             }
             prev_d = current_d;
             has_prev_d = 1;
-}
+        }
 
-
+    uint64_t t1 = now_ns();
+    rival_on_trade(p);
+    if (signal != 0) rival_record_signal(signal, trade_count, p, t1 - t0);
     trade_count++;
 
 } // END of while (next_trade()) loop
-uint64_t end_time = now_ns();
+// uint64_t end_time = now_ns();
+rival_report("v0");
+rival_free();
 
 // Save final OHLC bar
 if (ohlc_trades > 0) {
@@ -160,13 +168,13 @@ for (int i = 0; i < num_bars; i++) {
     ohlc_checksum += bars[i].close;
 }
 
-    double elapsed_ms = (double)(end_time - start_time) / 1e6;
-    double latency_per_trade_ns = 0.0;
+    // double elapsed_ms = (double)(end_time - start_time) / 1e6;
+    // double latency_per_trade_ns = 0.0;
 
-    if (trade_count > 0) {
-    latency_per_trade_ns =
-        (double)(end_time - start_time) / trade_count;
-}
+//     if (trade_count > 0) {
+//     latency_per_trade_ns =
+//         (double)(end_time - start_time) / trade_count;
+// }
 
     printf("=== Execution Results ===\n");
     printf("Processed Trades : %zu\n", trade_count);
@@ -178,8 +186,8 @@ for (int i = 0; i < num_bars; i++) {
     printf("VWAP Checksum    : %.8f\n", vwap_checksum);
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
-    printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    // printf("Total Time       : %.4f ms\n", elapsed_ms);
+    // printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
 
     return 0;
 }

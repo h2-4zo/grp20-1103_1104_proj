@@ -5,6 +5,7 @@
 #include "timing.h"
 #include "led.h"
 #include "open_trades_fp.h"
+#include "rivalbot.h"
 
 
 
@@ -146,9 +147,12 @@ int main(void)
     fclose(fp);
 
     // start time
-    start_time = now_ns(); 
+    // start_time = now_ns(); 
+
+    rival_init(200000);  // before the timed loop (about 20,000 signals expected)
 
     for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
+        uint64_t t0 = now_ns();            // NEW: start of this trade's processing
 
         //vwap function
         current_vwap = vwap((double)trades[trade_count].price/PRICE_SCALE,trades[trade_count].qty, &pq_sum, &q_sum);
@@ -178,10 +182,21 @@ int main(void)
             has_prev_d = 1;
         }
 
+        uint64_t t1 = now_ns();            // NEW: decision made
+
+        double px = (double)trades[trade_count].price / PRICE_SCALE;
+        rival_on_trade(px);                // NEW: fills the previous signal's "next price"
+        if (trades[trade_count].signal != 0)
+            rival_record_signal(trades[trade_count].signal, (long long)trade_count, px, t1 - t0);
+
+
     }
 
     // end time
-    end_time = now_ns();
+    // end_time = now_ns();
+
+    rival_report("fast");                  // after the loop
+    rival_free();
 
     if (ohlc_trades > 0) save_ohlc_bar();
 
@@ -194,12 +209,12 @@ int main(void)
         ohlc_checksum += bars[i].close;
     }
 
-    double elapsed_ms = (double)(end_time - start_time) / 1e6;
-    double latency_per_trade_ns = 0.0;
+    // double elapsed_ms = (double)(end_time - start_time) / 1e6;
+    // double latency_per_trade_ns = 0.0;
 
-    if (total_trades > 0) {
-        latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
-    }
+    // if (total_trades > 0) {
+    //    latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
+    //}
 
     printf("=== Execution Results ===\n");
     printf("Processed Trades : %zu\n", total_trades);
@@ -210,8 +225,8 @@ int main(void)
     printf("VWAP Checksum    : %.8f\n", vwap_checksum);
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
-    printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    // printf("Total Time       : %.4f ms\n", elapsed_ms);
+    // printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
 
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
