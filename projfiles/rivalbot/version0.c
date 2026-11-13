@@ -106,11 +106,13 @@ int main(void) {
     rival_init(200000);
 
     while (next_trade()) {
-        uint64_t t0 = now_ns();            // before reading: V0 parses every trade itself
+        // uint64_t t0 = now_ns();            // before reading: V0 parses every trade itself
         double p = trade_price();
         double q = trade_qty();
         long long t = trade_time();
         int signal = 0;
+        uint64_t t0 = now_ns();            // before reading: V0 parses every trade itself
+
 
         double current_vwap = vwap(p, q);
         vwap_checksum += current_vwap;
@@ -177,7 +179,7 @@ for (int i = 0; i < num_bars; i++) {
 // }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %zu\n", trade_count);
+    printf("Processed Trades : %d\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n",
