@@ -22,7 +22,7 @@ static const char *led_name[2] = { "GREEN", "RED" };
 
 #if defined(__linux__)
 static int led_hw = 0;                                   /* 1 = real LED in use */
-static const char *led_dir[2] = {"/sys/class/leds/green","/sys/class/leds/red"};
+static const char *led_dir[2] = { "/sys/class/leds/ACT", "/sys/class/leds/PWR" };
 
 /* write a short text value to one of the LED's control files */
 static inline int led_write(int led, const char *file, const char *value) {
@@ -55,7 +55,7 @@ static inline void led_set(int led, int on) {
 #if defined(__linux__)
     if (led_hw) { led_write(led, "brightness", on ? "1" : "0"); return; }
 #endif
-    printf("\n[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
+    printf("[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
 }
 
 static inline void led_on(int led)  { led_set(led, 1); }

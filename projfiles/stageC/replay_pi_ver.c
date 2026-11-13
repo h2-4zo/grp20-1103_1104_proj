@@ -116,7 +116,7 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
                 led_on(LED_GREEN);
                 printf(ANSI_GREEN "  [%lld s] BUY  at %.2f" ANSI_RESET "\n",
                     delta_us / 1000000LL, price);
-            } else {                                    /* SELL */
+            } else if (trades[i].signal < 0){                                    /* SELL */
                 led_off(LED_GREEN);
                 led_on(LED_RED);
                 printf(ANSI_RED "  [%lld s] SELL at %.2f" ANSI_RESET "\n",
