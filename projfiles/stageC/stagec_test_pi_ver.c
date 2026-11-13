@@ -3,11 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../timing.h"
-#include "../led.h"
-#include "stagec_test.h"
+#include "stagec_open_trade.h"
 #include "replay.h"
-
-
 
 // --------------------TEST3000 VALUES------------------------------------------------------
 
@@ -101,7 +98,7 @@ int read_trades(FILE *fp, Trade *tr){
 
 int main(int argc, char *argv[])
 {
-    uint64_t start_time, end_time;
+    uint64_t replay_start_time, replay_end_time, start_time, end_time;
 
     // open_trades(FILE_NAME);     // OLD CODE
 
@@ -116,17 +113,23 @@ int main(int argc, char *argv[])
 
     trades = calloc(n_lines, sizeof(Trade));
     if (trades == NULL) { perror("calloc"); fclose(fp); return 1; }
+
+    // VWAP calculation variables
     double current_vwap;
     double vwap_checksum=0;
-
-    // Number of trades processed
-    size_t total_trades = 0;
 
     //VWAP sum of pq and sum of q
     double pq_sum = 0, q_sum = 0;
 
+    // Number of trades processed
+    size_t total_trades = 0;
+
     // Running sums
     long long short_sum = 0.0, long_sum = 0.0;
+
+    // Previous crossover difference (signed), for BUY/SELL detection
+    long long prev_d = 0;
+    int has_prev_d = 0;
 
     // Circular arrays for storing recent prices
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
@@ -134,6 +137,7 @@ int main(int argc, char *argv[])
         while (total_trades < n_lines && read_trades(fp, &trades[total_trades])){
         total_trades++;
     }
+    fclose(fp);
 
     // start time
     start_time = now_ns();   
@@ -153,20 +157,27 @@ int main(int argc, char *argv[])
         //LONG SMA
         update_sma_running(trades[trade_count].price, trade_count, long_prices, &long_sum, LONG_WINDOW);            // UNCOMMENT THIS FOR RUNNING SMA CALCULATION
 
-        // Crossover logic starts once LONG_WINDOW is full
-        if (trade_count + 1 > LONG_WINDOW) {
-            signal_check(short_sum, long_sum, SHORT_WINDOW, LONG_WINDOW, &trades[trade_count].signal);
+        // Crossover: d exists from trade N_long onward, first signal at N_long + 1
+        if (trade_count + 1 >= LONG_WINDOW) {
+            // sign of d = sign of (short_sum/SHORT - long_sum/LONG), no division needed
+            long long d = short_sum * LONG_WINDOW - long_sum * SHORT_WINDOW;
+            int sig = 0;
+
+            if (has_prev_d) {
+                if      (prev_d <= 0 && d > 0) { sig = 1;  buy_count++;  }   // BUY
+                else if (prev_d >= 0 && d < 0) { sig = -1; sell_count++; }   // SELL
+            }
+            trades[trade_count].signal = sig;
+            prev_d = d;
+            has_prev_d = 1;
         }
 
     }
-
-    fclose(fp);
 
     // end time
     end_time = now_ns();
 
     if (ohlc_trades > 0) save_ohlc_bar();
-
 
     double ohlc_checksum = 0.0;
 
@@ -185,7 +196,7 @@ int main(int argc, char *argv[])
     }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %ld\n", total_trades);
+    printf("Processed Trades : %zu\n", total_trades);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
@@ -208,8 +219,14 @@ int main(int argc, char *argv[])
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;        // speed multiplier
     long long max_sim_s = (argc > 2) ? atoll(argv[2]) : 0;     // 0 = whole file
     int verbose = (argc > 3) ? atoi(argv[3]) : 0;      // 1 = signals, colour and LED
-    replay_run(trades, total_trades, speed, max_sim_s * 1000000LL, "replay", verbose);
     
+    // start time
+    replay_start_time = now_ns();  
+    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, max_sim_s * 1000000LL, "replay", verbose);
+    replay_end_time = now_ns(); 
+    double replay_elapsed_s = (double)(replay_end_time - replay_start_time) / 1e9;
+
+    printf("Replay Time       : %.4f s\n", replay_elapsed_s);
     free(trades);
     trades = NULL;
     return 0;
