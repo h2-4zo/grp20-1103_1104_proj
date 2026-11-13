@@ -169,7 +169,7 @@ for (int i = 0; i < num_bars; i++) {
 }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %d\n", trade_count);
+    printf("Processed Trades : %zu\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n",

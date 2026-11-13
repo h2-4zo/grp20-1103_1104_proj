@@ -192,7 +192,7 @@ int main(void)
     }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %ld\n", total_trades);
+    printf("Processed Trades : %zu\n", total_trades);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
