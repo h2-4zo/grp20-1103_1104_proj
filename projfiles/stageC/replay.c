@@ -6,27 +6,40 @@
 #include "replay.h"
 #include "stagec_open_trade.h"
 
+// /* ------------------------------------------------------------------
+//  * wait_until: block until now_ns() >= target_ns.
+//  *  - far away  -> sleep (saves CPU, but sleep is only ms-accurate)
+//  *  - close     -> spin on the clock (microsecond-accurate)
+//  *  - already past target -> return at once (we are behind = lag)
+//  * ------------------------------------------------------------------ */
+// static void wait_until(uint64_t target_ns)
+// {
+//     for (;;) {
+//         uint64_t now = now_ns();
+//         if (now >= target_ns) return;
+
+//         uint64_t remaining = target_ns - now;
+//         if (remaining > 20000000ULL) {      /* only sleep if more than 20 ms away */
+//             sleep_ms((int)((remaining - 15000000ULL) / 1000000ULL));
+//         }
+//         // if (remaining > 2000000ULL) {
+//         //     /* sleep for all but the last ~1 ms, then spin the rest */
+//         //     sleep_ms((unsigned)((remaining - 1000000ULL) / 1000000ULL));
+//         // }
+//         /* else: busy-wait by looping again */
+//     }
+// }
+
 /* ------------------------------------------------------------------
- * wait_until: block until now_ns() >= target_ns.
- *  - far away  -> sleep (saves CPU, but sleep is only ms-accurate)
- *  - close     -> spin on the clock (microsecond-accurate)
- *  - already past target -> return at once (we are behind = lag)
+ * wait_until: busy-wait until now_ns() >= target_ns.
+ * No sleep: the OS scheduler never delays our wake-up, so the release
+ * time is hit to within the cost of one clock read.
+ * If target_ns is already in the past we return at once (= lag).
  * ------------------------------------------------------------------ */
 static void wait_until(uint64_t target_ns)
 {
-    for (;;) {
-        uint64_t now = now_ns();
-        if (now >= target_ns) return;
-
-        uint64_t remaining = target_ns - now;
-        if (remaining > 20000000ULL) {      /* only sleep if more than 20 ms away */
-            sleep_ms((int)((remaining - 15000000ULL) / 1000000ULL));
-        }
-        // if (remaining > 2000000ULL) {
-        //     /* sleep for all but the last ~1 ms, then spin the rest */
-        //     sleep_ms((unsigned)((remaining - 1000000ULL) / 1000000ULL));
-        // }
-        /* else: busy-wait by looping again */
+    while (now_ns() < target_ns) {
+        /* spin */
     }
 }
 
