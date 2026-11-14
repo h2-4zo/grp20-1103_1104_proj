@@ -192,22 +192,17 @@ int main(void)
         // ===== FIXED-POINT BUY / SELL =====
 
 
-        // Remove the oldest price from long window
-        if (trade_count + 1 >= LONG_WINDOW) {
         // ===== FIXED-POINT BUY / SELL CROSSOVER =====
+        if (trade_count + 1 >= LONG_WINDOW) {
+            long long current_d = short_fixed_sum * LONG_WINDOW
+                                - long_fixed_sum  * SHORT_WINDOW;
 
-            long long current_d = short_fixed_sum * LONG_WINDOW - long_fixed_sum * SHORT_WINDOW;
-                // Crossover: first possible signal is at trade N_long + 1
-            if (trade_count + 1 >= LONG_WINDOW) {                 /* 1-based number; no special case */
-                // double current_d = short_sma - long_sma;          /* fixed versions: the long long cross-multiplied diff */
-                int signal=0;
-                if (has_prev_d) {
-                    if      (prev_d <= 0.0 && current_d > 0.0) { signal =  1; buy_count++;  }
-                    else if (prev_d >= 0.0 && current_d < 0.0) { signal = -1; sell_count++; }
-                }
-                prev_d = current_d;
-                has_prev_d = 1;
+            if (has_prev_d) {
+                if      (prev_d <= 0 && current_d > 0) { signal =  1; buy_count++;  }
+                else if (prev_d >= 0 && current_d < 0) { signal = -1; sell_count++; }
             }
+            prev_d = current_d;
+            has_prev_d = 1;
         }
 
         trades[trade_count].signal = signal;
