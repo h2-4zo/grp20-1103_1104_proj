@@ -223,12 +223,13 @@ int main(void)
     fclose(fp);
     if (ohlc_trades > 0) save_ohlc_bar();
 
+    printf("Processing time: %.3f ms\n", elapsed_ms);
+
     //Signal Sumary
     printf("\n--- Signal Summary ---\n");
     printf("Total BUY Signals: %d\n", buy_count);
     printf("Total SELL Signals: %d\n", sell_count);
 
-    printf("Processing time: %.3f ms\n", elapsed_ms);
 
 
     //print_all_ohlc();

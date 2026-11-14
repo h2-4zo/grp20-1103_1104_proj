@@ -127,6 +127,7 @@ int main(void)
     double pq_sum = 0, q_sum = 0;
 
     long long prev_d = 0;
+    int has_prev_d = 0;
 
 
     // STAGE B: Step 3 - Load all trades into memory
