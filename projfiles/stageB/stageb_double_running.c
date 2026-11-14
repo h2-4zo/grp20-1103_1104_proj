@@ -16,7 +16,7 @@
 
 #define FILE_NAME "../csv_files/stress_full.csv"
 #define MAX_TRADES 12000000UL
-
+ 
 typedef struct {
     long long ts_us;
     double price;
@@ -179,12 +179,12 @@ int main(void)
         long_sum += p;
 
         // Remove the oldest price from short window
-        if (trade_count + 1 >= SHORT_WINDOW) {
+        if (trade_count >= SHORT_WINDOW) {
             short_sum -= trades[trade_count - SHORT_WINDOW].price;
         }
 
         // Remove the oldest price from long window
-        if (trade_count + 1 >= LONG_WINDOW) {
+        if (trade_count >= LONG_WINDOW) {
             long_sum -= trades[trade_count - LONG_WINDOW].price;
         }
 
