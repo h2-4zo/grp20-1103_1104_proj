@@ -119,7 +119,7 @@ int main(void)
 
 
     // Running sums
-    long long short_sum = 0.0, long_sum = 0.0;
+    long long short_sum = 0, long_sum = 0;
 
     // Previous crossover difference (signed), for BUY/SELL detection
     long long prev_d = 0;
@@ -134,6 +134,9 @@ int main(void)
 
     }
     fclose(fp);
+
+    if (total_trades == MAX_TRADES)
+    fprintf(stderr, "Warning: hit MAX_TRADES, file may be truncated\n");
 
     // start time
     start_time = now_ns(); 
