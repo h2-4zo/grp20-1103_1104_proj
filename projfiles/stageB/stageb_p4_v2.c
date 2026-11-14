@@ -131,17 +131,11 @@ int main(void)
     // Calculated SMA values
     double short_sma = 0.0, long_sma = 0.0;
 
-    // Previous crossover difference (signed), for BUY/SELL detection
-    double prev_d = 0.0;
-    int has_prev_d = 0;
-
     // Circular arrays for storing recent prices
     double short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
 
-
     // start time
     start_time = now_ns();   
-
 
     while (read_trades(fp, &t, &p, &q, &is_buy)){
         //vwap function
@@ -193,12 +187,14 @@ int main(void)
     double elapsed_ms = (double)(end_time - start_time) / 1e6;
     double latency_per_trade_ns = 0.0;
 
-    if (trade_count > 0) {
-        latency_per_trade_ns = (double)(end_time - start_time) / trade_count;
+    long processed = trade_count - 1;   // trade_count starts at 1, so it ends at N+1
+
+    if (processed > 0) {
+        latency_per_trade_ns = (double)(end_time - start_time) / processed;
     }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %zu\n", trade_count-1);
+    printf("Processed Trades : %ld\n", processed);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);

@@ -129,10 +129,9 @@ int main(void) {
         if (trade_count + 1 >= LONG_WINDOW) {                 /* 1-based number; no special case */
             double current_d = short_sma - long_sma;          /* fixed versions: the long long cross-multiplied diff */
             if (fabs(current_d) < 1e-6) current_d = 0.0;      /* double versions only */
-            int signal=0;
             if (has_prev_d) {
-                if      (prev_d <= 0.0 && current_d > 0.0) { signal =  1; buy_count++;  }
-                else if (prev_d >= 0.0 && current_d < 0.0) { signal = -1; sell_count++; }
+                if      (prev_d <= 0.0 && current_d > 0.0) buy_count++;
+                else if (prev_d >= 0.0 && current_d < 0.0) sell_count++;
             }
             prev_d = current_d;
             has_prev_d = 1;
@@ -169,7 +168,7 @@ for (int i = 0; i < num_bars; i++) {
 }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %zu\n", trade_count);
+    printf("Processed Trades : %d\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n",

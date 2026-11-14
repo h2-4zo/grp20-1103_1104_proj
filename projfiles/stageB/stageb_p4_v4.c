@@ -16,8 +16,6 @@
 
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-#define PRICE_SCALE 100LL
-
 
 // --------------------------------------------------------------------------
 
@@ -125,7 +123,7 @@ int main(void)
     double pq_sum = 0, q_sum = 0;
 
     // Running sums
-    long long short_sum = 0.0, long_sum = 0.0;
+    long long short_sum = 0, long_sum = 0;
 
     // Calculated SMA values
     // double short_sma = 0.0, long_sma = 0.0;
@@ -162,7 +160,6 @@ int main(void)
 
         if (trade_count >= LONG_WINDOW) {
             signal_check(short_sum, long_sum, SHORT_WINDOW, LONG_WINDOW, &signal);
-            void signal_check(long long short_sum, long long long_sum, int short_w, int long_w, int *signal);
 
             // GNUPlot write to signals.dat
             // plot_write(trade_count, p, short_sma, long_sma, signal);
@@ -191,12 +188,14 @@ int main(void)
     double elapsed_ms = (double)(end_time - start_time) / 1e6;
     double latency_per_trade_ns = 0.0;
 
-    if (trade_count > 0) {
-        latency_per_trade_ns = (double)(end_time - start_time) / trade_count;
+    long processed = trade_count - 1;   // trade_count starts at 1, so it ends at N+1
+
+    if (processed > 0) {
+        latency_per_trade_ns = (double)(end_time - start_time) / processed;
     }
 
     printf("=== Execution Results ===\n");
-    printf("Processed Trades : %zu\n", trade_count-1);
+    printf("Processed Trades : %ld\n", processed);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
