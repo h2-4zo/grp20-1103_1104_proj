@@ -1,0 +1,8 @@
+Total Time       : 17404.0195 ms
+Total Time       : 11890.4787 ms
+Total Time       : 11882.1151 ms
+Total Time       : 11791.5435 ms
+Total Time       : 3753.3542 ms
+Total Time       : 1990.0932 ms
+Total Time       : 1909.2172 ms
+Total Time       : 170.1217 ms
