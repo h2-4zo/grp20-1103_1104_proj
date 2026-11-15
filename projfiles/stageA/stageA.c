@@ -216,11 +216,14 @@ int plot_finish(void)
     fprintf(gp, "set key outside\n");
 
     fprintf(gp,
-        "plot './files/signals.dat' using 1:2 with lines "
+        "set xrange [4:20]\n"
+        "set format y '%%.1f'\n"
+        "set autoscale y\n"
+        "plot './files/signals.dat' using 1:($2>0?$2:1/0) with lines "
         "title 'Price', \\\n"
-        "'' using 1:3 with lines "
+        "'' using 1:($3>0?$3:1/0) with lines "
         "title 'SMA 35', \\\n"
-        "'' using 1:4 with lines "
+        "'' using 1:($4>0?$4:1/0) with lines "
         "title 'SMA 200', \\\n"
         "'' using 1:($5==1?$2:1/0) "
         "with points pt 9 ps 1.5 lc rgb 'green' "
