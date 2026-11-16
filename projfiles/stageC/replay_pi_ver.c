@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "../timing.h"
 #include "replay.h"
-#include "../led.h"
+#include "../led_updated.h"
 #include "stagec_open_trade.h"
 
 #define ANSI_GREEN "\033[32m"
@@ -134,7 +134,7 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
 
     uint64_t end = now_ns();
 
-    if (verbose) led_cleanup();         /* NEW: after the clock stops */
+    led_cleanup();         /* NEW: after the clock stops */
 
     printf("--- summary: %s ---\n", label);
     printf("Trades replayed   : %zu\n", processed);
