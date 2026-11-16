@@ -25,7 +25,8 @@ int sell_count = 0;
 void save_ohlc_bar(void)
 {
     if (num_bars >= MAX_BARS) {
-        fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
+        // fprintf("\n%d\n", num_bars);
+        // fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
         return;
     }
     bars[num_bars].second = ohlc_second;
