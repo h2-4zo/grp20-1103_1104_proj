@@ -251,61 +251,50 @@ int main(void)
     if (!plot_init()) { close_trades(); return 1; }
     printf("%-8s %16s %16s %16s %16s %16s %-6s\n",
         "trade", "price", "qty", "VWAP", "SMA_short", "SMA_long", "signal");
-    while (next_trade()) {
+        while (next_trade()) {
         double p = trade_price();
         double q = trade_qty();
-
-        //vwap function
-        double current_vwap = vwap(p,q);
-
         long long t = trade_time();
+
+        double current_vwap = vwap(p, q);
         update_ohlc(p, t);
 
-        //sma function
-        // update_sma(p);
-        short_sum = update_sma_static(p,trade_count, short_prices, SHORT_WINDOW);
-        if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
+        // SMA: update the windows, then divide once they are full
+        short_sum = update_sma_static(p, trade_count, short_prices, SHORT_WINDOW);
+        long_sum  = update_sma_static(p, trade_count, long_prices,  LONG_WINDOW);
 
-        long_sum = update_sma_static(p,trade_count, long_prices, LONG_WINDOW);
-        if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
+        if (trade_count >= SHORT_WINDOW - 1) short_sma = short_sum / SHORT_WINDOW;
+        if (trade_count >= LONG_WINDOW - 1)  long_sma  = long_sum  / LONG_WINDOW;
 
-        
         int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
 
         // Crossover logic starts once LONG_WINDOW is full
-        if (trade_count >= LONG_WINDOW) {
+        if (trade_count + 1 >= LONG_WINDOW) {
             double current_d = short_sma - long_sma;
 
             if (has_prev_d) {
                 if (prev_d <= 0.0 && current_d > 0.0) {
                     signal = 1; // BUY
                     buy_count++;
-                } 
+                }
                 else if (prev_d >= 0.0 && current_d < 0.0) {
                     signal = -1; // SELL
                     sell_count++;
                 }
             }
 
-            // Save current d_t for the next trade iteration
             prev_d = current_d;
             has_prev_d = 1;
+
+            // write to signals.dat (1-based trade number)
+            plot_write(trade_count + 1, p, short_sma, long_sma, signal);
         }
 
-        // GNUPlot write to signals.dat
-        if (count >= LONG_WINDOW) {
-            plot_write(trade_count, p, short_sma, long_sma, signal);
-        }
-
-        // printf("trade\tprice\t\tqty\t\tVWAP\t\tSMA_3\t\tSMA_5\t\tsignal\n");
         printf("%-8d %16.8f %16.8f %16.8f %16.8f %16.8f %-6s\n",
-            trade_count, 
-            p, 
-            q, 
-            current_vwap, 
-            short_sma, 
-            long_sma, 
+            trade_count + 1,
+            p, q, current_vwap, short_sma, long_sma,
             signal == 1 ? "BUY" : signal == -1 ? "SELL" : " ");
+
         trade_count++;
 
     }
@@ -318,6 +307,7 @@ int main(void)
     printf("\n--- Signal Summary ---\n");
     printf("Total BUY Signals: %d\n", buy_count);
     printf("Total SELL Signals: %d\n", sell_count);
+    printf("Final VWAP: %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
 
     print_all_ohlc();
 
@@ -325,4 +315,4 @@ int main(void)
     return plot_finish() ? 0 : 1;
 
     return 0;
-}
+    }
