@@ -18,6 +18,8 @@
 
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+// #define FILE_NAME "../csv_files/test20_grp20.csv"
+
 Trade *trades = NULL;
 
 // --------------------------------------------------------------------------
@@ -199,23 +201,23 @@ int main(int argc, char *argv[])
     rival_report("fast");                  // after the loop
     rival_free();
 
-    // if (ohlc_trades > 0) save_ohlc_bar();
+    if (ohlc_trades > 0) save_ohlc_bar();
 
-    // double ohlc_checksum = 0.0;
+    double ohlc_checksum = 0.0;
 
-    // for (int i = 0; i < num_bars; i++) {
-    //     ohlc_checksum += bars[i].open;
-    //     ohlc_checksum += bars[i].high;
-    //     ohlc_checksum += bars[i].low;
-    //     ohlc_checksum += bars[i].close;
-    // }
+    for (int i = 0; i < num_bars; i++) {
+        ohlc_checksum += bars[i].open;
+        ohlc_checksum += bars[i].high;
+        ohlc_checksum += bars[i].low;
+        ohlc_checksum += bars[i].close;
+    }
 
-    // double elapsed_ms = (double)(end_time - start_time) / 1e6;
-    // double latency_per_trade_ns = 0.0;
+    double elapsed_ms = (double)(end_time - start_time) / 1e6;
+    double latency_per_trade_ns = 0.0;
 
-    // if (total_trades > 0) {
-    //    latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
-    //}
+    if (total_trades > 0) {
+       latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
+    }
 
     printf("=== Execution Results ===\n");
     printf("Processed Trades : %zu\n", total_trades);
@@ -225,9 +227,9 @@ int main(int argc, char *argv[])
 
     printf("VWAP Checksum    : %.8f\n", vwap_checksum);
     printf("Total OHLC Bars  : %d\n", num_bars);
-    // printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
-    // printf("Total Time       : %.4f ms\n", elapsed_ms);
-    // printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
+    printf("Total Time       : %.4f ms\n", elapsed_ms);
+    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
 
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
@@ -237,9 +239,10 @@ int main(int argc, char *argv[])
     printf("\ntestRun\n");        // speed multiplier
 
 
+
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;
 
-    replay_run(trades, total_trades, 35, 200, speed, 0, "FAST", 0, /*slow*/0, /*led*/0);
+    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, 0, "FAST", 0, /*slow*/0, /*led*/0);
 
     free(trades);
     trades = NULL;
