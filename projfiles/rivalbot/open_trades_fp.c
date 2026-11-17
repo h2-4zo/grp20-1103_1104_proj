@@ -26,7 +26,7 @@ void save_ohlc_bar(void)
 {
     if (num_bars >= MAX_BARS) {
         // fprintf("\n%d\n", num_bars);
-        // fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
+        fprintf(stderr, "Too many OHLC bars, dropping the rest\n");
         return;
     }
     bars[num_bars].second = ohlc_second;
@@ -123,6 +123,13 @@ void update_sma_static(long long price, int trade_count, long long *buf, long lo
     for (int i=0; i<window; i++){
         *sum += buf[i];
     }
+}
+
+void reset_engine_state(void)
+{
+    num_bars = 0;  ohlc_trades = 0;  ohlc_second = -1;
+    has_prev_d = 0;  prev_d = 0;
+    buy_count = 0;  sell_count = 0;
 }
 
 
