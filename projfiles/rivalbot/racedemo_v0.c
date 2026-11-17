@@ -213,6 +213,9 @@ int main(int argc, char *argv[])
     uint64_t end = now_ns();
     close_trades();
 
+    if (ohlc_trades > 0) save_ohlc_bar();
+
+
     draw_status(label, (long long)((end - start) / 1000.0 * speed), trade_count, 0,
                 lag_max_ns, buy_count, sell_count, rival_pnl(RIVAL_R_NS, NULL, NULL),
                 last_sig, last_px);
