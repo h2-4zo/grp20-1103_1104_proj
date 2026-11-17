@@ -55,6 +55,8 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     (void)verbose;
     if (trades == NULL || n == 0 || speed <= 0.0) return;
 
+    reset_engine_state();
+
 
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
