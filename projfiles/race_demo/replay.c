@@ -73,7 +73,7 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     int64_t lat_max_ns = 0, proc_max_ns = 0, lag_max_ns = 0;
     size_t  processed = 0;
     int     last_sig = 0;
-    double  last_px = 0.0;
+    double  last_px = 0.0, vwap_checksum=0.0;
 
     long long ts0 = trades[0].ts;
     printf("\033[2J");                        /* clear screen once */
@@ -95,7 +95,8 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
         trades[i].signal = 0;
         double price = (double)trades[i].price / PRICE_SCALE;
 
-        vwap(price, trades[i].qty, &pq_sum, &q_sum);
+        vwap_checksum += vwap(price, trades[i].qty, &pq_sum, &q_sum);
+        
         update_ohlc(price, trades[i].ts);
         if (slow) {
             update_sma_static(trades[i].price, (int)i, short_prices, &short_sum, short_w);
@@ -144,6 +145,19 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
 
     uint64_t end = now_ns();
 
+    if (ohlc_trades > 0) save_ohlc_bar();
+
+    double ohlc_checksum = 0.0;
+
+    for (int i = 0; i < num_bars; i++) {
+        ohlc_checksum += bars[i].open;
+        ohlc_checksum += bars[i].high;
+        ohlc_checksum += bars[i].low;
+        ohlc_checksum += bars[i].close;
+    }
+
+
+
     /* final frame, then summary below it */
     draw_status(label, (long long)((end - start) / 1000.0 * speed), processed, n, 0,
                 lag_max_ns, buy_count, sell_count, rival_pnl(RIVAL_R_NS, NULL, NULL),
@@ -156,6 +170,24 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     printf("Avg latency       : %.1f ns\n", processed ? lat_sum_ns / processed : 0.0);
     printf("Worst latency     : %lld ns\n", (long long)lat_max_ns);
     printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);
+
+    printf("\n=== Execution Results ===\n");
+    printf("Processed Trades : %zu\n", n);
+    printf("BUY Signals      : %d\n", buy_count);
+    printf("SELL Signals     : %d\n", sell_count);
+    printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
+    printf("VWAP Checksum    : %.8f\n", vwap_checksum);
+    printf("Total OHLC Bars  : %d\n", num_bars);
+    printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
+    // printf("Total Time       : %.4f ms\n", elapsed_ms);
+    // printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+
+    // printf("\n=== Memory Comparison ===\n");
+    // printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
+    // printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
+    // printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));    // speed multiplier
+
+
 
     rival_report(label);                      /* P&L at R=1us + writes rival_<label>.dat sweep */
 

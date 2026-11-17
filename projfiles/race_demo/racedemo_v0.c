@@ -215,6 +215,15 @@ int main(int argc, char *argv[])
 
     if (ohlc_trades > 0) save_ohlc_bar();
 
+        double ohlc_checksum = 0.0;
+
+    for (int i = 0; i < num_bars; i++) {
+        ohlc_checksum += bars[i].open;
+        ohlc_checksum += bars[i].high;
+        ohlc_checksum += bars[i].low;
+        ohlc_checksum += bars[i].close;
+    }
+
 
     draw_status(label, (long long)((end - start) / 1000.0 * speed), trade_count, 0,
                 lag_max_ns, buy_count, sell_count, rival_pnl(RIVAL_R_NS, NULL, NULL),
@@ -235,6 +244,8 @@ int main(int argc, char *argv[])
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
     printf("VWAP Checksum    : %.8f\n", vwap_checksum);
     printf("Total OHLC Bars  : %d\n", num_bars);
+    printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
+
 
     rival_report(label);
     rival_free();
