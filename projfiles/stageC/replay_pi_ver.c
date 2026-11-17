@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include "../timing.h"
 #include "replay.h"
-#include "../led.h"
+#include "../led_updated.h"
 #include "stagec_open_trade.h"
 
 #define ANSI_GREEN "\033[32m"

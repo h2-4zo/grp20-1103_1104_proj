@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "timing.h"
-#include "led.h"
+#include "led_updated.h"
 #include "open_trades_fp.h"
 #include "rivalbot.h"
 #include "replay.h"
@@ -105,7 +105,7 @@ int read_trades(FILE *fp, Trade *tr){
 
 int main(int argc, char *argv[])
 {
-    uint64_t start_time, end_time;
+    // uint64_t start_time, end_time;
 
     // open_trades(FILE_NAME);     // OLD CODE
 
@@ -212,12 +212,12 @@ int main(int argc, char *argv[])
         ohlc_checksum += bars[i].close;
     }
 
-    double elapsed_ms = (double)(end_time - start_time) / 1e6;
-    double latency_per_trade_ns = 0.0;
+    // double elapsed_ms = (double)(end_time - start_time) / 1e6;
+    // double latency_per_trade_ns = 0.0;
 
-    if (total_trades > 0) {
-       latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
-    }
+    // if (total_trades > 0) {
+    //    latency_per_trade_ns = (double)(end_time - start_time) / total_trades;
+    // }
 
     printf("=== Execution Results ===\n");
     printf("Processed Trades : %zu\n", total_trades);
@@ -228,21 +228,22 @@ int main(int argc, char *argv[])
     printf("VWAP Checksum    : %.8f\n", vwap_checksum);
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
-    printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    // printf("Total Time       : %.4f ms\n", elapsed_ms);
+    // printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
 
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
     printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
-    printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));
-
-    printf("\ntestRun\n");        // speed multiplier
+    printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));    // speed multiplier
 
 
 
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;
+    time_t start_at = (argc > 2) ? (time_t)atoll(argv[2]) : 0;
+    if (start_at) {struct timespec ts;do { clock_gettime(CLOCK_REALTIME,&ts);} while (ts.tv_sec < start_at);}
+    int use_led = (argc> 3) ? atoi(argv[3]) : 0;
 
-    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, 0, "FAST_RACE", 0, /*slow*/0, /*led*/0);
+    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, 0, "FAST_RACE", 0, /*slow*/0, /*led*/use_led);
 
     free(trades);
     trades = NULL;
