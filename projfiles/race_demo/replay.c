@@ -2,8 +2,8 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
-#include "../timing.h"
-#include "../led_updated.h"
+#include "timing.h"
+#include "led_updated.h"
 #include "replay.h"
 #include "open_trades_fp.h"
 #include "rivalbot.h"
