@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
 {
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;
     time_t start_at = (argc > 2) ? (time_t)atoll(argv[2]) : 0;
-    const char *label = "V0";
+    const char *label = "V0_RACE";
 
     if (speed <= 0.0) { fprintf(stderr, "speed must be > 0\n"); return 1; }
     if (!open_trades(FILE_NAME)) {
@@ -196,7 +196,7 @@ int main(int argc, char *argv[])
 
         rival_on_trade(p);
         if (signal != 0) {
-            rival_record_signal(signal, (long long)trade_count, p, (uint64_t)latency);
+            rival_record_signal(signal, (long long)trade_count, p, (uint64_t)proc);
             last_sig = signal;
             last_px = p;
         }

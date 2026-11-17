@@ -242,7 +242,7 @@ int main(int argc, char *argv[])
 
     double speed = (argc > 1) ? atof(argv[1]) : 1000.0;
 
-    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, 0, "FAST", 0, /*slow*/0, /*led*/0);
+    replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, 0, "FAST_RACE", 0, /*slow*/0, /*led*/0);
 
     free(trades);
     trades = NULL;
