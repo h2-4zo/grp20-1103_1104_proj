@@ -115,8 +115,8 @@ int main(void)
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trades = calloc(n_lines, sizeof(Trade));
-    if (trades == NULL) { perror("calloc"); fclose(fp); return 1; }
+    trades = malloc(n_lines * sizeof(Trade));
+    if (trades == NULL) { perror("malloc"); fclose(fp); return 1; }
 
     // VWAP calculation variables
     double current_vwap;

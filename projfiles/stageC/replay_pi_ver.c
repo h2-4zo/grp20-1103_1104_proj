@@ -36,10 +36,10 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     /* indicator state (same as main.c) */
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
-    long long *short_prices = calloc(short_w, sizeof(long long));
-    long long *long_prices  = calloc(long_w,  sizeof(long long));
+    long long *short_prices = malloc(short_w * sizeof(long long));
+    long long *long_prices  = malloc(long_w * sizeof(long long));
     if (short_prices == NULL || long_prices == NULL) {
-        perror("calloc"); free(short_prices); free(long_prices); return;
+        perror("malloc"); free(short_prices); free(long_prices); return;
     }
 
     /* statistics */
