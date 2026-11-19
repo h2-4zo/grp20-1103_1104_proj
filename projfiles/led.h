@@ -41,7 +41,8 @@ static inline void led_init(void) {
 #if defined(__linux__)
     led_hw = led_write(LED_GREEN, "trigger", "none") && led_write(LED_RED, "trigger", "none");
     if (led_hw) {
-        led_write(LED_GREEN, "brightness", "0");
+        led_write(LED_GREEN, "brightness", "1");
+        // led_write(LED_GREEN, "brightness", "0");
         led_write(LED_RED, "brightness", "0");
         return;
     }
@@ -51,9 +52,21 @@ static inline void led_init(void) {
 #endif
 }
 
+// static inline void led_set(int led, int on) {
+// #if defined(__linux__)
+//     if (led_hw) { led_write(led, "brightness", on ? "1" : "0"); return; }
+// #endif
+//     printf("[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
+// }
+
 static inline void led_set(int led, int on) {
 #if defined(__linux__)
-    if (led_hw) { led_write(led, "brightness", on ? "1" : "0"); return; }
+    if (led_hw) {
+        int level = on;
+        if (led == LED_GREEN) level = !on;   /* ACT is active-low: 0 = lit */
+        led_write(led, "brightness", level ? "1" : "0");
+        return;
+    }
 #endif
     printf("[LED %s %s]\n", led_name[led], on ? "ON" : "OFF");
 }
