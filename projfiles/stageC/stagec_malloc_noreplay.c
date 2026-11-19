@@ -6,8 +6,6 @@
 #include "../timing.h"
 #include "../led.h"
 #include "stagec_open_trade.h"
-#include "replay.h"
-
 
 
 // --------------------TEST3000 VALUES------------------------------------------------------
@@ -100,10 +98,9 @@ int read_trades(FILE *fp, Trade *tr){
 // --------------------------------------------------------------------------
 
 
-int main(int argc, char *argv[])
+int main(void)
 {
-    uint64_t replay_start_time, replay_end_time, start_time, end_time;
-
+uint64_t start_time, end_time;
     // open_trades(FILE_NAME);     // OLD CODE
 
     FILE *fp = fopen(FILE_NAME, "r");

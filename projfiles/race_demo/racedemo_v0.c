@@ -224,27 +224,9 @@ int main(int argc, char *argv[])
         ohlc_checksum += bars[i].low;
         ohlc_checksum += bars[i].close;
     }
-
-
-    draw_status(label, (long long)((end - start) / 1000.0 * speed), trade_count, 0,
-                lag_max_ns, buy_count, sell_count, rival_pnl(RIVAL_R_NS, NULL, NULL),
-                last_sig, last_px);
-    printf("\n--- summary: %s ---\n", label);
-    printf("Trades replayed   : %zu\n", trade_count);
-    printf("Wall time         : %.3f s\n", (double)(end - start) / 1e9);
-    printf("Avg processing    : %.1f ns\n", trade_count ? proc_sum_ns / trade_count : 0.0);
-    printf("Worst processing  : %lld ns\n", (long long)proc_max_ns);
-    printf("Avg latency       : %.1f ns\n", trade_count ? lat_sum_ns / trade_count : 0.0);
-    printf("Worst latency     : %lld ns\n", (long long)lat_max_ns);
-    printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);   /* existing line */
-
-    /* ---- new prints ---- */
+    double elapsed_ms = (double)(end - start) / 1e6;
     double wall_s = (double)(end - start) / 1e9;
     double proc_s = proc_sum_ns / 1e9;
-    printf("Total processing  : %.3f ms\n", proc_sum_ns / 1e6);
-    printf("Replay rate       : %.0f trades/s\n", wall_s > 0 ? trade_count / wall_s : 0.0);
-    printf("Engine capacity   : %.0f trades/s\n", proc_s > 0 ? trade_count / proc_s : 0.0);
-
     struct rusage ru;
     getrusage(RUSAGE_SELF, &ru);
 #ifdef __APPLE__
@@ -252,6 +234,24 @@ int main(int argc, char *argv[])
 #else
     double peak_mb = ru.ru_maxrss / 1024.0;
 #endif
+
+
+
+    draw_status(label, (long long)((end - start) / 1000.0 * speed), trade_count, 0,
+                lag_max_ns, buy_count, sell_count, rival_pnl(RIVAL_R_NS, NULL, NULL),
+                last_sig, last_px);
+    printf("\n--- summary: %s ---\n", label);
+    printf("\nTrades replayed   : %zu\n", trade_count);
+    printf("Trades per second : %.0f\n", elapsed_ms > 0 ? trade_count / (elapsed_ms / 1000.0) : 0.0);
+    printf("Wall time         : %.3f s\n", (double)(end - start) / 1e9);
+    printf("Total processing  : %.3f ms\n", proc_sum_ns / 1e6);
+    printf("Avg processing    : %.1f ns\n", trade_count ? proc_sum_ns / trade_count : 0.0);
+    printf("Worst processing  : %lld ns\n", (long long)proc_max_ns);
+    printf("Avg latency       : %.1f ns\n", trade_count ? lat_sum_ns / trade_count : 0.0);
+    printf("Worst latency     : %lld ns\n", (long long)lat_max_ns);
+    printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);   /* existing line */
+    printf("Engine capacity   : %.0f trades/s\n", proc_s > 0 ? trade_count / proc_s : 0.0);
+
     printf("Peak memory (RSS) : %.1f MB\n", peak_mb);
 
     printf("\n=== Execution Results ===\n");                            /* existing line */    printf("Processed Trades : %zu\n", trade_count);
