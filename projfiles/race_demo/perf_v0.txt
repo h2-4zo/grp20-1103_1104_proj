@@ -1,0 +1,16 @@
+# started on Thu Nov 19 17:01:39 2026
+
+
+ Performance counter stats for './demo_v0_pi 100000000':
+
+    44,834,094,496      cycles                                                                
+   111,772,616,786      instructions                     #    2.49  insn per cycle            
+    40,336,122,553      cache-references                                                      
+         9,101,651      cache-misses                     #    0.02% of all cache refs         
+
+      18.792569760 seconds time elapsed
+
+      18.536315000 seconds user
+       0.183732000 seconds sys
+
+

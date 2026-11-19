@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
+#include <sys/resource.h>
 #include "timing.h"
 #include "../trade_io.h"
 #include "rivalbot.h"
@@ -235,10 +236,25 @@ int main(int argc, char *argv[])
     printf("Worst processing  : %lld ns\n", (long long)proc_max_ns);
     printf("Avg latency       : %.1f ns\n", trade_count ? lat_sum_ns / trade_count : 0.0);
     printf("Worst latency     : %lld ns\n", (long long)lat_max_ns);
-    printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);
+    printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);   /* existing line */
 
-    printf("\n=== Execution Results ===\n");
-    printf("Processed Trades : %zu\n", trade_count);
+    /* ---- new prints ---- */
+    double wall_s = (double)(end - start) / 1e9;
+    double proc_s = proc_sum_ns / 1e9;
+    printf("Total processing  : %.3f ms\n", proc_sum_ns / 1e6);
+    printf("Replay rate       : %.0f trades/s\n", wall_s > 0 ? trade_count / wall_s : 0.0);
+    printf("Engine capacity   : %.0f trades/s\n", proc_s > 0 ? trade_count / proc_s : 0.0);
+
+    struct rusage ru;
+    getrusage(RUSAGE_SELF, &ru);
+#ifdef __APPLE__
+    double peak_mb = ru.ru_maxrss / (1024.0 * 1024.0);
+#else
+    double peak_mb = ru.ru_maxrss / 1024.0;
+#endif
+    printf("Peak memory (RSS) : %.1f MB\n", peak_mb);
+
+    printf("\n=== Execution Results ===\n");                            /* existing line */    printf("Processed Trades : %zu\n", trade_count);
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
