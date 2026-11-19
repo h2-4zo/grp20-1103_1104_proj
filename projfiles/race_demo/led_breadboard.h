@@ -18,12 +18,6 @@
 // #include <lgpio.h>
 #endif
 
-#define PIN_GREEN 17   /* your BCM pin numbers */
-#define PIN_RED   27
-
-static int gpio_h = -1;   /* handle from lgGpiochipOpen() in your setup */
-
-
 #define LED_GREEN 0
 #define LED_RED   1
 
@@ -80,14 +74,7 @@ static inline void led_cleanup(void) {
         led_write(LED_RED, "brightness", "0");
         return;
     }
-    // if (led_hw && gpio_h >= 0) {
-    //     lgGpioWrite(gpio_h, PIN_GREEN, 0);   /* both off */
-    //     lgGpioWrite(gpio_h, PIN_RED, 0);
-    //     lgGpioFree(gpio_h, PIN_GREEN);       /* release the pins */
-    //     lgGpioFree(gpio_h, PIN_RED);
-    //     lgGpiochipClose(gpio_h);
-    //     gpio_h = -1;
-    // }
+
 #endif
 }
 

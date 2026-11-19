@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#include <sys/resource.h>
 #include "../timing.h"
 #include "../led.h"
 #include "trade_io.h"
@@ -179,6 +180,14 @@ for (int i = 0; i < num_bars; i++) {
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
     printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("Trades per second : %.0f\n", elapsed_ms > 0 ? trade_count / (elapsed_ms / 1000.0) : 0.0);
 
+    struct rusage ru;
+    getrusage(RUSAGE_SELF, &ru);
+    #ifdef __APPLE__
+    printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / (1024.0 * 1024.0));
+    #else
+    printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / 1024.0);
+    #endif
     return 0;
 }

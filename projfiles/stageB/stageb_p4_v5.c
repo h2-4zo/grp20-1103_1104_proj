@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include "timing.h"
 #include "led.h"
 #include "open_trades_fp.h"
@@ -206,6 +207,15 @@ int main(void)
     printf("Total Time       : %.4f ms\n", elapsed_ms);
     printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
 
+    printf("Trades per second : %.0f\n", elapsed_ms > 0 ? total_trades / (elapsed_ms / 1000.0) : 0.0);
+
+    struct rusage ru;
+    getrusage(RUSAGE_SELF, &ru);
+    #ifdef __APPLE__
+    printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / (1024.0 * 1024.0));
+    #else
+    printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / 1024.0);
+    #endif
 
     return 0;
 
