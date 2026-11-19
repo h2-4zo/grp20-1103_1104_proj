@@ -210,7 +210,7 @@ static void replay_run(Trade *trades, size_t n, int short_w, int long_w, double 
         /* rival bot: fill previous signal's "next price" first, then record this signal */
         rival_on_trade(price);
         if (trades[i].signal != 0) {
-            rival_record_signal(trades[i].signal, (long long)i, price, (uint64_t)latency);
+            rival_record_signal(trades[i].signal, (long long)i, price, (uint64_t)proc);
             last_sig = trades[i].signal;
             last_px = price;
             if (use_led) {                    /* after done_ns, so LED cost is not in proc */
