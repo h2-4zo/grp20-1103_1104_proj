@@ -76,9 +76,11 @@ static inline void led_off(int led) { led_set(led, 0); }
 
 static inline void led_cleanup(void) {
 #if defined(__linux__)
-    if (led_hw) {                                /* give the LEDs back to the system */
-        led_write(LED_GREEN, "trigger", "mmc0");
-        led_write(LED_RED, "trigger", "default-on");
+    if (led_hw) {
+        led_write(LED_RED,   "trigger", "none");
+        led_write(LED_RED,   "brightness", "0");     /* red off */
+        led_write(LED_GREEN, "trigger", "none");
+        led_write(LED_GREEN, "brightness", "0");     /* ACT is active-low: 0 = green on */
     }
 #endif
 }

@@ -220,6 +220,11 @@ int main(void)
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
     printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
+
+
+    printf("\n=== Memory Comparison ===\n");
+    printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
+    printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
     return 0;
 
 
