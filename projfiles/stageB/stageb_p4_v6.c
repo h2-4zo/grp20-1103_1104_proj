@@ -5,7 +5,7 @@
 #include <sys/resource.h>
 #include "../timing.h"
 #include "../led.h"
-#include "stagec_open_trade.h"
+#include "open_trades_fp.h"
 
 
 // --------------------TEST3000 VALUES------------------------------------------------------
@@ -17,7 +17,6 @@
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/test20_grp20.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-Trade *trades = NULL;
 
 // --------------------------------------------------------------------------
 
@@ -112,8 +111,6 @@ uint64_t start_time, end_time;
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trades = malloc(n_lines * sizeof(Trade));
-    if (trades == NULL) { perror("malloc"); fclose(fp); return 1; }
 
     // VWAP calculation variables
     double current_vwap;
@@ -238,8 +235,5 @@ uint64_t start_time, end_time;
 
     // printf("Replay Time       : %.4f s\n", replay_elapsed_s);
 
-    free(trades);
-    trades = NULL;
-    return 0;
 
 }
