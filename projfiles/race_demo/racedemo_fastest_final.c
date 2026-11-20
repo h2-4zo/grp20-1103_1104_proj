@@ -147,11 +147,9 @@ static void replay_run(Trade *trades, size_t n, int short_w, int long_w, double 
 
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
-    long long *short_prices = calloc(short_w, sizeof(long long));
-    long long *long_prices  = calloc(long_w,  sizeof(long long));
-    if (short_prices == NULL || long_prices == NULL) {
-        perror("calloc"); free(short_prices); free(long_prices); return;
-    }
+    long long short_prices[SHORT_WINDOW] = {0};
+    long long long_prices[LONG_WINDOW]   = {0};
+
 
     rival_init(MAX_SIGNALS);                 /* before the loop: no malloc while racing */
     if (use_led) led_init();
@@ -285,8 +283,6 @@ static void replay_run(Trade *trades, size_t n, int short_w, int long_w, double 
 
     if (use_led) { led_off(LED_GREEN); led_off(LED_RED); led_cleanup(); }
     rival_free();
-    free(short_prices);
-    free(long_prices);
 }
 
 /* ------------------------------ main ------------------------------ */

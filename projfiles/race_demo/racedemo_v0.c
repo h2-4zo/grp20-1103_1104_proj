@@ -254,7 +254,7 @@ int main(int argc, char *argv[])
 
     printf("Peak memory (RSS) : %.1f MB\n", peak_mb);
 
-    printf("\n=== Execution Results ===\n");                            /* existing line */    printf("Processed Trades : %zu\n", trade_count);
+    printf("\n=== Execution Results ===\n");                            /* existing line */
     printf("BUY Signals      : %d\n", buy_count);
     printf("SELL Signals     : %d\n", sell_count);
     printf("Final VWAP       : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);

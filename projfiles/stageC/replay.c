@@ -6,6 +6,10 @@
 #include "replay.h"
 #include "stagec_open_trade.h"
 
+#define SHORT_W 35
+#define LONG_W  200
+
+
 // /* ------------------------------------------------------------------
 //  * wait_until: block until now_ns() >= target_ns.
 //  *  - far away  -> sleep (saves CPU, but sleep is only ms-accurate)
@@ -56,12 +60,12 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     /* indicator state (same as main.c) */
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
-    long long *short_prices = malloc(short_w * sizeof(long long));
-    long long *long_prices  = malloc(long_w * sizeof(long long));
-    if (short_prices == NULL || long_prices == NULL) {
-        perror("malloc"); free(short_prices); free(long_prices); return;
+    if (short_w != SHORT_W || long_w != LONG_W) {      /* guard against a mismatch */
+    fprintf(stderr, "replay_run: windows must be %d and %d\n", SHORT_W, LONG_W);
+    return;
     }
-
+    long long short_prices[SHORT_W] = {0};
+    long long long_prices[LONG_W]   = {0};
     /* statistics */
     double   lat_sum_ns = 0.0;          /* release -> decision done */
     int64_t  lat_max_ns = 0;
@@ -156,6 +160,4 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     printf("Max lag           : %.3f ms\n", (double)lag_max_ns / 1e6);
     printf("Final VWAP        : %.8f\n", q_sum > 0.0 ? pq_sum / q_sum : 0.0);
 
-    free(short_prices);
-    free(long_prices);
 }

@@ -3,12 +3,15 @@
 #include <stdlib.h>
 #include "../timing.h"
 #include "replay.h"
-#include "led_mainboard.h"
+#include "led_breadboard.h"
 #include "stagec_open_trade.h"
 
 #define ANSI_GREEN "\033[32m"
 #define ANSI_RED   "\033[31m"
 #define ANSI_RESET "\033[0m"
+#define SHORT_W 35
+#define LONG_W  200
+
 
 /* ------------------------------------------------------------------
  * wait_until: busy-wait until now_ns() >= target_ns.
@@ -36,11 +39,12 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
     /* indicator state (same as main.c) */
     double pq_sum = 0.0, q_sum = 0.0;
     long long short_sum = 0, long_sum = 0;
-    long long *short_prices = malloc(short_w * sizeof(long long));
-    long long *long_prices  = malloc(long_w * sizeof(long long));
-    if (short_prices == NULL || long_prices == NULL) {
-        perror("malloc"); free(short_prices); free(long_prices); return;
+    if (short_w != SHORT_W || long_w != LONG_W) {      /* guard against a mismatch */
+    fprintf(stderr, "replay_run: windows must be %d and %d\n", SHORT_W, LONG_W);
+    return;
     }
+    long long short_prices[SHORT_W] = {0};
+    long long long_prices[LONG_W]   = {0};
 
     /* statistics */
     double   lat_sum_ns = 0.0;          /* release -> decision done */
