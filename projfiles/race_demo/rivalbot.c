@@ -116,19 +116,19 @@ void rival_report(const char *label)
         pnl, won, n_sigs, 100.0 * won / (double)n_sigs,
         hold ? " | still holding 1 BTC at end" : "");
 
-    // /* ---- sweep R = 0.1 .. 100 us, 10 points per decade ---- */
-    // char path[128];
-    // snprintf(path, sizeof path, "rival_%s.dat", label);
-    // FILE *f = fopen(path, "w");
-    // if (f == NULL) { perror(path); return; }
-    // fprintf(f, "# R_us pnl signals_won\n");
-    // double R_us = 0.1;
-    // for (int k = 0; k <= 30; k++) {
-    //     int w;
-    //     double p = rival_pnl(R_us * 1000.0, &w, NULL);
-    //     fprintf(f, "%.4f %.2f %d\n", R_us, p, w);
-    //     R_us *= 1.2589254117941673;                          /* 10^(1/10) */
-    // }
-    // fclose(f);
-    // printf("Sweep written to  : %s\n", path);
+    /* ---- sweep R = 0.1 .. 100 us, 10 points per decade ---- */
+    char path[128];
+    snprintf(path, sizeof path, "rival_%s.dat", label);
+    FILE *f = fopen(path, "w");
+    if (f == NULL) { perror(path); return; }
+    fprintf(f, "# R_us pnl signals_won\n");
+    double R_us = 0.1;
+    for (int k = 0; k <= 30; k++) {
+        int w;
+        double p = rival_pnl(R_us * 1000.0, &w, NULL);
+        fprintf(f, "%.4f %.2f %d\n", R_us, p, w);
+        R_us *= 1.2589254117941673;                          /* 10^(1/10) */
+    }
+    fclose(f);
+    printf("Sweep written to  : %s\n", path);
 }
