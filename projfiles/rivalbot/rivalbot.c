@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 #include "rivalbot.h"
 
 typedef struct {
@@ -123,11 +124,20 @@ void rival_report(const char *label)
     if (f == NULL) { perror(path); return; }
     fprintf(f, "# R_us pnl signals_won\n");
     double R_us = 0.1;
+    // for (int k = 0; k <= 30; k++) {
+    //     int w;
+    //     double p = rival_pnl(R_us * 1000.0, &w, NULL);
+    //     fprintf(f, "%.4f %.2f %d\n", R_us, p, w);
+    //     R_us *= 1.2589254117941673;                          /* 10^(1/10) */
     for (int k = 0; k <= 30; k++) {
-        int w;
-        double p = rival_pnl(R_us * 1000.0, &w, NULL);
-        fprintf(f, "%.4f %.2f %d\n", R_us, p, w);
-        R_us *= 1.2589254117941673;                          /* 10^(1/10) */
+    double nominal_R_ns = 100.0 * pow(10.0, k / 10.0);
+    uint64_t R_ns = (uint64_t)llround(nominal_R_ns);
+
+    int w;
+    double p = rival_pnl((double)R_ns, &w, NULL);
+
+    fprintf(f, "%.4f %.2f %d\n",
+            (double)R_ns / 1000.0, p, w);
     }
     fclose(f);
     printf("Sweep written to  : %s\n", path);

@@ -1,0 +1,20 @@
+
+=== RIVAL BOT: fast ===
+Signals recorded  : 20358 (BUY 10200, SELL 10158)
+Signal signature  : 935c4942c5b2efc9   (must be identical for every version)
+Reaction time ns  : min 0 | median 0 | mean 19.6 | max 4000
+At R = 1 us       : P&L 148683.85 USDT | signals won 19962 of 20358 (98.1%)
+Sweep written to  : rival_fast.dat
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10158
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
+
+=== Memory Comparison ===
+sizeof(Trade)         : 32 bytes
+Fixed array (MAX)     : 366.21 MB
+malloc'd (n_lines)    : 272.49 MB

@@ -152,6 +152,7 @@ int main(void)
     rival_init(200000);  // before the timed loop (about 20,000 signals expected)
 
     for (size_t trade_count = 0; trade_count < total_trades; trade_count++) {
+        trades[trade_count].signal = 0;
         uint64_t t0 = now_ns();            // NEW: start of this trade's processing
 
         //vwap function

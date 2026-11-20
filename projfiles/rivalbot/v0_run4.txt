@@ -1,0 +1,16 @@
+trade_io: reading ../csv_files/stress_full.csv
+
+=== RIVAL BOT: v0 ===
+Signals recorded  : 20358 (BUY 10200, SELL 10158)
+Signal signature  : 935c4942c5b2efc9   (must be identical for every version)
+Reaction time ns  : min 0 | median 0 | mean 208.7 | max 16000
+At R = 1 us       : P&L 148389.83 USDT | signals won 16129 of 20358 (79.2%)
+Sweep written to  : rival_v0.dat
+=== Execution Results ===
+Processed Trades : 8928944
+BUY Signals      : 10200
+SELL Signals     : 10158
+Final VWAP       : 76718.67569936
+VWAP Checksum    : 675575276774.53076172
+Total OHLC Bars  : 84888
+OHLC Checksum    : 26030120451.18246460
