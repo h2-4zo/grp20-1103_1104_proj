@@ -64,12 +64,6 @@ int read_trades(FILE *fp, long long *ts, double *price, double *qty, int *is_buy
         int field = 1;
         while ((tok = next_field(&save)) != NULL){
 
-            // COMPARE C LIBRARY ATOF AND MY OWN ATOF/ATOLL
-            
-            // if (field == 2){*price = atof(tok);}     //price
-            // else if (field == 3){*qty = atof(tok);}  //qty
-            // else if (field == 5){*ts = atoll(tok);}  //time
-
             if (field == 2){*price = my_atof(tok);}     //price
             else if (field == 3){*qty = my_atof(tok);}  //qty
             else if (field == 5){*ts = my_atoll(tok);}  //time
@@ -79,16 +73,6 @@ int read_trades(FILE *fp, long long *ts, double *price, double *qty, int *is_buy
             
         }
         return 1;
-        
-        //-----------------------------OLD SSCANF----------------------------------------------------
-        // if (sscanf(line, "%*lld,%lf,%lf,%*lf,%lld,%15[^,]",         // reading line by line
-        //             price, qty, ts, maker)==4){                     // reading line by line
-        //     *is_buy = (maker[0] == 'F' || maker[0] == 'f') ? 1 : 0;
-        //     return 1;
-        // }
-
-        //-----------------------------OLD SSCANF----------------------------------------------------
-
     }
     return 0;
 }

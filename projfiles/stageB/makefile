@@ -35,15 +35,18 @@ V2_SRC              = stageb_p4_v2.c
 V3_SRC              = stageb_p4_v3.c
 V4_SRC              = stageb_p4_v4.c
 V5_SRC              = stageb_p4_v5.c
+V6_SRC				= stageb_p4_v6.c
 DOUBLE_NAIVE_SRC    = stageb_double_naive.c
 DOUBLE_RUNNING_SRC  = stageb_double_running.c
 FIXED_NAIVE_SRC     = stageb_fixed_naive.c
 FIXED_RUNNING_SRC   = stageb_fixed_running.c
 
-LIB_SRC    = open_trades.c
-HDRS       = open_trades.h
-LIB_FP_SRC = open_trades_fp.c
-HDRS_FP    = open_trades_fp.h
+LIB_SRC    		= open_trades.c
+HDRS       		= open_trades.h
+LIB_FP_SRC 		= open_trades_fp.c
+HDRS_FP    		= open_trades_fp.h
+LIB_STAGEC_SRC	= stagec_open_trade.c
+HDRS_STAGEC		= stagec_open_trade.h
 
 # Course helper files in the parent folder (only so make rebuilds when they change)
 PARENT_DEPS = $(wildcard ../timing.h ../led.h)
@@ -57,7 +60,7 @@ CHECK_TRADE_IO = @test -n "$(TRADE_IO_SRC)" || { echo "trade_io.c not found (loo
 COMPARE_BINS    = stageB_double_naive stageB_double_running \
                   stageB_fixed_naive stageB_fixed_running
 EFFICIENCY_BINS = stageB_V0 stageB_V1_O2 stageB_V1_O3 \
-                  stageB_V2_O2 stageB_V3_O2 stageB_V4_O2 stageB_V5_O2
+                  stageB_V2_O2 stageB_V3_O2 stageB_V4_O2 stageB_V5_O2 stageB_V6_O2
 ALL_BINS        = $(COMPARE_BINS) $(EFFICIENCY_BINS)
 
 .PHONY: all compare_fixed efficiency_run run clean
@@ -106,6 +109,9 @@ stageB_V4_O2: $(V4_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
 
 stageB_V5_O2: $(V5_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
 	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V5_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
+
+stageB_V6_O2: $(V6_SRC) $(LIB_STAGEC_SRC) $(HDRS_STAGEC) $(PARENT_DEPS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V6_SRC) $(LIB_STAGEC_SRC) -o $@ $(LDLIBS)
 
 # ---------------- run ----------------
 # "make run compare_fixed" builds that group, then runs its programs.
