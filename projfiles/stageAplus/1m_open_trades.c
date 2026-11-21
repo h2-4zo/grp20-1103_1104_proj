@@ -139,13 +139,13 @@ int main(void)
         update_ohlc(p, t);
 
         //SHORT SMA
-        update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
-        // update_sma_static(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
+        // update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
+        update_sma_static(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
         if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
 
         //LONG SMA
-        update_sma_running(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
-        // update_sma_static(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
+        // update_sma_running(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
+        update_sma_static(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
         if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
 
         int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
