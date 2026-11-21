@@ -27,7 +27,7 @@
 #define RIVAL_R_NS      1000.0         /* standard rival reaction time: 1 us                 */
 #define MAX_SIGNALS     200000
 
-Trade *trades = NULL;
+Trade *trade = NULL;
 
 /* ---------------------------- parsers ---------------------------- */
 
@@ -302,13 +302,16 @@ int main(int argc, char *argv[])
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trades = malloc(n_lines * sizeof(Trade));
-    if (trades == NULL) { perror("malloc"); fclose(fp); return 1; }
+    trade = malloc(n_lines * sizeof(Trade));
+    if (trade == NULL) { perror("malloc"); fclose(fp); return 1; }
 
     size_t total_trades = 0;
     while (total_trades < MAX_TRADES && read_trades(fp, &trades[total_trades]))
         total_trades++;
     fclose(fp);
+
+    Trade * restrict trades = trade;
+
 
     if (start_at) wait_epoch(start_at);
 

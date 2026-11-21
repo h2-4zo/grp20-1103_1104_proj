@@ -26,7 +26,7 @@
 
 CC           = gcc
 CFLAGS_BASE  = -Wall -Wextra -I..
-EXTRA       ?=
+EXTRA       ?= 
 LDLIBS       = -lm
 
 # Source files (edit here if your file names differ)
@@ -96,22 +96,26 @@ stageB_V1_O%: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
 	$(CHECK_TRADE_IO)
 	$(CC) $(CFLAGS_BASE) -O$* $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
 
+stageB_V1_O2_mcpu: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
+	$(CHECK_TRADE_IO)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
+
 # V2 and V3: source + open_trades.c + open_trades.h
 stageB_V2_O2: $(V2_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_V3_O2: $(V3_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V3_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V3_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 # V4 and V5: source + open_trades_fp.c + open_trades_fp.h
 stageB_V4_O2: $(V4_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V4_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V4_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
 
 stageB_V5_O2: $(V5_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V5_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V5_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
 
 stageB_V6_O2: $(V6_SRC) $(LIB_STAGEC_SRC) $(HDRS_STAGEC) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V6_SRC) $(LIB_STAGEC_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V6_SRC) $(LIB_STAGEC_SRC) -o $@ $(LDLIBS)
 
 # ---------------- run ----------------
 # "make run compare_fixed" builds that group, then runs its programs.

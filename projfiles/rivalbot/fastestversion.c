@@ -17,7 +17,7 @@
 
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-Trade *trades = NULL;
+Trade *trade = NULL;
 
 // --------------------------------------------------------------------------
 
@@ -115,8 +115,8 @@ int main(void)
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trades = malloc(n_lines * sizeof(Trade));
-    if (trades == NULL) { perror("malloc"); fclose(fp); return 1; }
+    trade = malloc(n_lines * sizeof(Trade));
+    if (trade == NULL) { perror("malloc"); fclose(fp); return 1; }
 
     // VWAP calculation variables
     double current_vwap;
@@ -140,7 +140,7 @@ int main(void)
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
   
 
-    while (total_trades < MAX_TRADES && read_trades(fp, &trades[total_trades])){
+    while (total_trades < MAX_TRADES && read_trades(fp, &trade[total_trades])){
         total_trades++;
 
     }
@@ -148,6 +148,8 @@ int main(void)
 
     // start time
     // start_time = now_ns(); 
+    Trade * restrict trades = trade;
+
 
     rival_init(200000);  // before the timed loop (about 20,000 signals expected)
 
