@@ -1,0 +1,16 @@
+data: ../csv_files/stress_full.csv, 8928944 trades
+self-test (13 sizes incl. tails 0..7): PASS
+
+== per-trade vwap() (what the engine calls once per trade) ==
+C  -O3 vwap_c            :   2.981 ns/trade
+C  -O3 with restrict     :   0.830 ns/trade   (3.59x vs C)
+asm vwap_update_asm      :   0.809 ns/trade   (3.68x vs C)
+VWAP checksum identical (bit for bit): asm yes, restrict yes
+
+== batch sum(p*q), sum(q): ns per element (median of 7) ==
+kernel                     4096 (cache) all (memory)
+C -O3 (strict order)              0.516        0.527
+C -O3 -ffast-math                 0.112        0.135
+   rel. difference of sum(p*q) vs strict C: 4.19e-13
+asm NEON, 4 accumulators          0.111        0.135
+   rel. difference of sum(p*q) vs strict C: 4.19e-13
