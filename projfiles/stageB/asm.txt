@@ -1,0 +1,7 @@
+Processed Trades : 20
+BUY Signals      : 0
+SELL Signals     : 2
+Final VWAP       : 77496.20400000
+VWAP Checksum    : 1549925.15506605
+Total OHLC Bars  : 1
+OHLC Checksum    : 309984.52000000

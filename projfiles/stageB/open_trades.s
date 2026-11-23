@@ -1,4 +1,4 @@
-	.build_version macos, 26, 5	sdk_version 26, 5
+	.build_version macos, 26, 0	sdk_version 26, 5
 	.section	__TEXT,__text,regular,pure_instructions
 	.globl	_save_ohlc_bar                  ; -- Begin function save_ohlc_bar
 	.p2align	2
