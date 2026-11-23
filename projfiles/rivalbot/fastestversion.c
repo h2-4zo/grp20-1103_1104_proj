@@ -17,7 +17,7 @@
 
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-Trade *trade = NULL;
+Trade *trades_global = NULL;
 
 // --------------------------------------------------------------------------
 
@@ -115,12 +115,13 @@ int main(void)
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trade = malloc(n_lines * sizeof(Trade));
-    if (trade == NULL) { perror("malloc"); fclose(fp); return 1; }
+    trades_global = malloc(n_lines * sizeof(Trade));
+    if (trades_global == NULL) { perror("malloc"); fclose(fp); return 1; }
 
     // VWAP calculation variables
     double current_vwap;
     double vwap_checksum=0;
+
 
     //VWAP sum of pq and sum of q
     double pq_sum = 0, q_sum = 0;
@@ -140,7 +141,7 @@ int main(void)
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
   
 
-    while (total_trades < MAX_TRADES && read_trades(fp, &trade[total_trades])){
+    while (total_trades < n_lines && read_trades(fp, &trades_global[total_trades])){
         total_trades++;
 
     }
@@ -148,7 +149,7 @@ int main(void)
 
     // start time
     // start_time = now_ns(); 
-    Trade * restrict trades = trade;
+    Trade * restrict trades = trades_global;
 
 
     rival_init(200000);  // before the timed loop (about 20,000 signals expected)
@@ -233,7 +234,6 @@ int main(void)
 
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
-    printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
     printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));
 
     free(trades);
