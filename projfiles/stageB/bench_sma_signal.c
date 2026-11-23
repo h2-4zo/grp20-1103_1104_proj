@@ -4,6 +4,7 @@
  * Build and run:   ./build_run_sma.sh [csv_file | -] [max_trades]
  * With "-" or no csv_file it uses synthetic prices so it runs anywhere.
  * BENCH_QUICK=1 shortens the timing loops (only useful to test correctness).
+ * BENCH_ONLY=sma | signal | pipeline runs just that part (unset = everything).
  *
  *   1. self-tests: C and assembly agree bit for bit (SMA buffers/sums, and the
  *      signal, counts and state after every step)
@@ -211,8 +212,22 @@ int main(int argc, char **argv)
     printf("data: %s, %zu trades\n", csv ? csv : "synthetic", n);
     if (n < 8192) { printf("need at least 8192 trades\n"); return 1; }
 
-    if (!test_sma() | !test_signal()) return 1;          /* run both tests */
+    const char *only = getenv("BENCH_ONLY");
+    int do_sma  = !only || strcmp(only, "sma") == 0;
+    int do_sig  = !only || strcmp(only, "signal") == 0;
+    int do_pipe = !only || strcmp(only, "pipeline") == 0;
+    if (only && !do_sma && !do_sig && !do_pipe) {
+        printf("BENCH_ONLY must be sma, signal or pipeline\n");
+        return 1;
+    }
+    printf("section: %s\n", only ? only : "all");
 
+    int tests_ok = 1;
+    if (do_sma  || do_pipe) tests_ok &= test_sma();
+    if (do_sig  || do_pipe) tests_ok &= test_signal();
+    if (!tests_ok) return 1;
+
+    if (do_sma) {
     /* ---- update_sma_running ---- */
     const size_t small = 4096;
     int reps = quick ? 2 : 1000;
@@ -232,6 +247,9 @@ int main(int argc, char **argv)
     printf("final sums identical (bit for bit): asm %s, restrict %s\n",
            same_bits(s_c, s_a) ? "yes" : "NO", same_bits(s_c, s_r) ? "yes" : "NO");
 
+    }
+
+    if (do_sig) {
     /* ---- signal_check: precompute the two SMAs with the C code ---- */
     {
         double sbuf[SW] = {0}, lbuf[LW] = {0}, ss = 0, ls = 0, ssma = 0, lsma = 0;
@@ -261,6 +279,9 @@ int main(int argc, char **argv)
            stc.buy_count, stc.sell_count, sta.buy_count, sta.sell_count,
            (same_state(&stc, &sta) && sgc == sga) ? "yes" : "NO");
 
+    }
+
+    if (do_pipe) {
     /* ---- whole pipeline ---- */
     struct { const char *name; sma_fn f; sig_fn g; } combos[5] = {
         {"C sma + C signal (original)",   update_sma_running_c,          signal_check_c},
@@ -284,6 +305,7 @@ int main(int argc, char **argv)
         int same = same_state(&ref_st, &st) && same_bits(ref_ss, ss) && same_bits(ref_ls, ls);
         printf("%-30s : %7.3f ns/trade   (%.2fx vs original)   BUY/SELL %d/%d   identical results: %s\n",
                combos[c].name, m, base / m, st.buy_count, st.sell_count, same ? "yes" : "NO");
+    }
     }
     free(p); free(sm); free(lm);
     return 0;
