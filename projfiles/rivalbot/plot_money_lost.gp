@@ -19,6 +19,7 @@ set ylabel 'P&L (USDT)'
 plot '< paste rival_v0.dat rival_fast.dat' using 1:2 with linespoints title 'Version 0', \
      '' using 4:5 with linespoints title 'Fastest version'
 
+set yrange [0:*]
 set key top right
 set title 'Money lost to slow code = P&L(fastest) - P&L(Version 0)'
 set xlabel 'Rival reaction time R (us, log scale)'
