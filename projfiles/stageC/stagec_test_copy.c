@@ -138,7 +138,7 @@ int main(int argc, char *argv[])
     // Circular arrays for storing recent prices
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
 
-    while (total_trades < MAX_TRADES && read_trades(fp, &trades_global[total_trades])){
+    while (total_trades < n_lines && read_trades(fp, &trades_global[total_trades])){
         total_trades++;
     }
     fclose(fp);
