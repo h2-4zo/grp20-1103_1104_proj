@@ -53,7 +53,7 @@ void signal_check(long long short_sum, long long long_sum, int short_w, int long
 // Global Value
 extern OHLCBar bars[MAX_BARS]; 
 // static Trade trades[MAX_TRADES];
-extern Trade *trades;
+extern Trade *trades_global;
 extern int num_bars;
 extern int ohlc_trades;
 

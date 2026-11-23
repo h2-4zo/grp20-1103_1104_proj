@@ -17,7 +17,7 @@
 #define FILE_NAME "../csv_files/stress_full.csv"
 // #define FILE_NAME "../csv_files/test20_grp20.csv"
 // #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-Trade *trades = NULL;
+Trade *trades_global = NULL;
 
 // --------------------------------------------------------------------------
 
@@ -112,8 +112,8 @@ uint64_t start_time, end_time;
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;
     rewind(fp);
 
-    trades = malloc(n_lines * sizeof *trades);
-    if (trades == NULL) { perror("malloc"); fclose(fp); return 1; }
+    trades_global = malloc(n_lines * sizeof(Trade));
+    if (trades_global == NULL) { perror("malloc"); fclose(fp); return 1; }
     
     // VWAP calculation variables
     double current_vwap;
@@ -135,11 +135,12 @@ uint64_t start_time, end_time;
     // Circular arrays for storing recent prices
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
 
-    while (total_trades < n_lines && read_trades(fp, &trades[total_trades])){
+    while (total_trades < n_lines && read_trades(fp, &trades_global[total_trades])){
         total_trades++;
     }
     fclose(fp);
 
+    Trade * restrict trades = trades_global;
 
 
     // start time
