@@ -1,0 +1,21 @@
+data: ../csv_files/stress_full.csv, 8928944 trades
+self-test update_sma_running (5 window sizes, 20000 steps each): PASS
+self-test signal_check (200000 steps, 69207 signals, ties and sub-1e-6 noise included): PASS
+
+== update_sma_running (window 200, ns per call, median of 7) ==
+C  -O3                 :   4.141 ns
+C  -O3 with restrict   :   1.032 ns   (4.01x vs C)
+asm                    :   1.047 ns   (3.96x vs C)
+final sums identical (bit for bit): asm yes, restrict yes
+
+== signal_check (ns per call, median of 7) ==
+C  -O3                 :   1.321 ns
+asm                    :   1.218 ns   (1.08x vs C)
+BUY/SELL counts: C 1385/1380, asm 1385/1380; same state and signal sum: yes
+
+== whole pipeline over 8928944 trades (ns per trade, median of 7) ==
+C sma + C signal (original)    :   3.550 ns/trade   (1.00x vs original)   BUY/SELL 10200/10158   identical results: yes
+C restrict sma + C signal      :   2.869 ns/trade   (1.24x vs original)   BUY/SELL 10200/10158   identical results: yes
+asm sma + C signal             :   3.002 ns/trade   (1.18x vs original)   BUY/SELL 10200/10158   identical results: yes
+C sma + asm signal             :   4.137 ns/trade   (0.86x vs original)   BUY/SELL 10200/10158   identical results: yes
+asm sma + asm signal           :   2.853 ns/trade   (1.24x vs original)   BUY/SELL 10200/10158   identical results: yes
