@@ -29,19 +29,36 @@ static long long run_soa(const long long * restrict price, size_t n)
     return sum;
 }
 
-int main(void)
+/* Usage: ./soa_bench          runs both layouts and compares them
+          ./soa_bench aos      runs only the struct layout (for perf stat)
+          ./soa_bench soa      runs only the array layout  (for perf stat) */
+int main(int argc, char **argv)
 {
-    TradeAoS  *aos   = malloc(N * sizeof *aos);
-    long long *price = malloc(N * sizeof *price);
-    if (!aos || !price) { perror("malloc"); return 1; }
+    int do_aos = 1, do_soa = 1;
+    if (argc > 1) { do_aos = (argv[1][0] == 'a'); do_soa = !do_aos; }
+
+    TradeAoS  *aos   = do_aos ? malloc(N * sizeof *aos)   : NULL;
+    long long *price = do_soa ? malloc(N * sizeof *price) : NULL;
+    if ((do_aos && !aos) || (do_soa && !price)) { perror("malloc"); return 1; }
 
     unsigned long long x = 12345;
     for (size_t i = 0; i < N; i++) {
         x = x * 6364136223846793005ULL + 1442695040888963407ULL;
         long long p = 10000 + (long long)((x >> 33) % 5000);
-        aos[i].price = p;  aos[i].ts = (long long)i;  aos[i].qty = 1.0;
-        aos[i].is_buy = 0; aos[i].signal = 0;
-        price[i] = p;
+        if (do_aos) { aos[i].price = p;  aos[i].ts = (long long)i;  aos[i].qty = 1.0;
+                      aos[i].is_buy = 0; aos[i].signal = 0; }
+        if (do_soa) price[i] = p;
+    }
+
+    if (argc > 1) {                      /* single-layout mode */
+        double t[REPEATS]; long long c = 0;
+        for (int r = 0; r < REPEATS; r++) {
+            uint64_t a = now_ns();
+            c = do_aos ? run_aos(aos, N) : run_soa(price, N);
+            t[r] = (double)(now_ns() - a) / N;
+        }
+        printf("%s : %.3f ns/trade (sum %lld)\n", do_aos ? "AoS" : "SoA", median(t, REPEATS), c);
+        return 0;
     }
 
     double ta[REPEATS], ts_[REPEATS];
