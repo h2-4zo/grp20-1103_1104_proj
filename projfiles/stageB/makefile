@@ -102,7 +102,7 @@ stageB_V1_O2_mcpu: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
 
 # V2 and V3: source + open_trades.c + open_trades.h
 stageB_V2_O2: $(V2_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_V3_O2: $(V3_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
 	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V3_SRC) $(LIB_SRC) -o $@ $(LDLIBS)

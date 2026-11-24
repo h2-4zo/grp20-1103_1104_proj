@@ -160,7 +160,7 @@ int main(void)
 
         // d exists from trade N_long onward (trade_count starts at 1), first signal at N_long + 1
         if (trade_count >= LONG_WINDOW) {
-         signal_check(short_sma, long_sma, &signal);
+            signal_check(short_sma, long_sma, &signal);
 
             // GNUPlot write to signals.dat
             // plot_write(trade_count, p, short_sma, long_sma, signal);

@@ -1,9 +1,0 @@
-data: ../csv_files/stress_full.csv, 8928944 trades
-section: sma
-self-test update_sma_running (5 window sizes, 20000 steps each): PASS
-
-== update_sma_running (window 200, ns per call, median of 7) ==
-C  -O3                 :   4.109 ns
-C  -O3 with restrict   :   1.035 ns   (3.97x vs C)
-asm                    :   1.021 ns   (4.02x vs C)
-final sums identical (bit for bit): asm yes, restrict yes

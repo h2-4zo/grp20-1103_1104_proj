@@ -251,7 +251,7 @@ int main(void)
     if (!plot_init()) { close_trades(); return 1; }
     printf("%-8s %16s %16s %16s %16s %16s %-6s\n",
         "trade", "price", "qty", "VWAP", "SMA_short", "SMA_long", "signal");
-        while (next_trade()) {
+    while (next_trade()) {
         double p = trade_price();
         double q = trade_qty();
         long long t = trade_time();
