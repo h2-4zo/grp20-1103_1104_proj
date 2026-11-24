@@ -78,8 +78,7 @@ void update_ohlc(double price, long long time_us) {
 }
 
 // Naive O(N) SMA recalculation loop
-double update_sma_static(double price, int trade_count,
-                         double buf[], int window)
+double update_sma_static(double price, int trade_count, double buf[], int window)
 {
     int index = trade_count % window;
     buf[index] = price;
