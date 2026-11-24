@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""
-Stage A in Python (pure-Python loop vs NumPy), mirroring stageA.c.
 
-Same logic as the C code:
-  1) VWAP from two running sums (sum p*q, sum q)
-  2) one-second OHLC bars (second = time_us // 1,000,000)
-  3) short and long SMA over circular windows of the most recent prices
-  4) BUY when short SMA crosses above long SMA, SELL when it crosses below:
-        d = short_sma - long_sma
-        BUY  if prev_d <= 0 and d > 0
-        SELL if prev_d >= 0 and d < 0
-     first possible signal is at trade N_long + 1 (1-based)
+"""
+Stage A in Python (pure-Python loop vs NumPy).
+
+Same logic as the fastest C version (fastestversion.c):
+  1) VWAP from two running sums
+  2) one-second OHLC bars
+  3) short/long SMA with a running sum over a circular window
+  4) BUY/SELL on SMA crossover, using integer cents (price x 100)
+
 
 To avoid floating-point rounding in the crossover test, prices are stored as
 integer cents (price x 100), the same idea as fastestversion.c, and
