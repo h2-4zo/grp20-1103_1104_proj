@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "timing.h"
-#include "led.h"
 #include "open_trades.h"
 
 
@@ -123,12 +122,10 @@ int main(void)
         update_ohlc(p, t);
 
         //SHORT SMA
-        // update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
         update_sma_static(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);
         if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
 
         //LONG SMA
-        // update_sma_running(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
         update_sma_static(p, trade_count, long_prices, &long_sum, LONG_WINDOW);
         if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
 
@@ -174,80 +171,5 @@ int main(void)
 
     return 0;
 
-
-    
-
-    // -----------------------------OLD CODE------------------------------
-
-    // while (next_trade()) {
-    //     double p = trade_price();
-    //     double q = trade_qty();
-
-    //     //vwap function
-    //     double current_vwap = vwap(p,q);
-
-    //     long long t = trade_time();
-    //     update_ohlc(p, t);
-
-    //     //sma function
-    //     update_sma(p);
-
-    //     int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
-
-    //     // Crossover logic starts once LONG_WINDOW is full
-    //     if (trade_count >= LONG_WINDOW) {
-    //         double current_d = short_sma - long_sma;
-
-    //         if (has_prev_d) {
-    //             if (prev_d <= 0.0 && current_d > 0.0) {
-    //                 signal = 1; // BUY
-    //                 buy_count++;
-    //             } 
-    //             else if (prev_d >= 0.0 && current_d < 0.0) {
-    //                 signal = -1; // SELL
-    //                 sell_count++;
-    //             }
-    //         }
-
-    //         // Save current d_t for the next trade iteration
-    //         prev_d = current_d;
-    //         has_prev_d = 1;
-    //     }
-
-    //     // GNUPlot write to signals.dat
-    //     if (count >= LONG_WINDOW) {
-    //         plot_write(trade_count, p, short_sma, long_sma, signal);
-    //     }
-
-    //     // printf("trade\tprice\t\tqty\t\tVWAP\t\tSMA_3\t\tSMA_5\t\tsignal\n");
-    //     printf("%-8d %16.8f %16.8f %-8d %16.8f %16.8f %16.8f %-6s\n",
-    //         trade_count, 
-    //         p, 
-    //         q, 
-    //         is_buy,
-    //         current_vwap, 
-    //         short_sma, 
-    //         long_sma, 
-    //         signal == 1 ? "BUY" : signal == -1 ? "SELL" : " ");
-
-    // }
-
-    // close_trades();
-
-    // if (ohlc_trades > 0) save_ohlc_bar();
-
-    // //Signal Sumary
-    // printf("\n--- Signal Summary ---\n");
-    // printf("Total BUY Signals: %d\n", buy_count);
-    // printf("Total SELL Signals: %d\n", sell_count);
-
-    // print_all_ohlc();
-
-    // //plot into signals.png
-    // return plot_finish() ? 0 : 1;
-
-    // return 0;
-
-    // -----------------------------END OF OLD CODE------------------------------
 
 }

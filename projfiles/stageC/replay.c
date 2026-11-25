@@ -139,12 +139,12 @@ void replay_run(Trade *trades, size_t n, int short_w, int long_w, double speed,
                        trades[i].signal > 0 ? "BUY " : "SELL", price);
         }
 
-        if (delta_us >= next_report_us) {
-            printf("  sim %5lld s | trades %zu | lag now %.3f ms | BUY %d SELL %d\n",
-                   delta_us / 1000000LL, processed,
-                   (double)lag / 1e6, buy_count, sell_count);
-            next_report_us += 60LL * 1000000LL;
-        }
+        // if (delta_us >= next_report_us) {
+        //     printf("  sim %5lld s | trades %zu | lag now %.3f ms | BUY %d SELL %d\n",
+        //            delta_us / 1000000LL, processed,
+        //            (double)lag / 1e6, buy_count, sell_count);
+        //     next_report_us += 60LL * 1000000LL;
+        // }
     }
 
     uint64_t end = now_ns();

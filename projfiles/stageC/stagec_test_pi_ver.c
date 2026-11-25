@@ -100,12 +100,10 @@ int main(int argc, char *argv[])
 {
     uint64_t replay_start_time, replay_end_time, start_time, end_time;
 
-    // open_trades(FILE_NAME);     // OLD CODE
-
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
-        // Count lines so we know how many trades to allocate
+    // Count lines so we know how many trades to allocate
     size_t n_lines = 0;
     char buf[256];
     while (fgets(buf, sizeof buf, fp) != NULL) n_lines++;

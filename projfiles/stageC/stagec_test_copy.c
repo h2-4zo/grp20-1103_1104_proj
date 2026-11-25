@@ -104,8 +104,6 @@ int main(int argc, char *argv[])
 {
     uint64_t replay_start_time, replay_end_time, start_time, end_time;
 
-    // open_trades(FILE_NAME);     // OLD CODE
-
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
