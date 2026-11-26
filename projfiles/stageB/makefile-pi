@@ -59,7 +59,7 @@ CHECK_TRADE_IO = @test -n "$(TRADE_IO_SRC)" || { echo "trade_io.c not found (loo
 # Output binaries (all compiled at -O2 except V0 and V1)
 COMPARE_BINS    = stageB_double_naive stageB_double_running \
                   stageB_fixed_naive stageB_fixed_running
-EFFICIENCY_BINS = stageB_V0 stageB_V1_O2 stageB_V1_O3 \
+EFFICIENCY_BINS = stageB_V0 stageB_V1_O2 stageB_V1_O3 stageB_V1_O2_mcpu\
                   stageB_V2_O2 stageB_V3_O2 stageB_V4_O2 stageB_V5_O2 stageB_V6_O2
 ALL_BINS        = $(COMPARE_BINS) $(EFFICIENCY_BINS)
 

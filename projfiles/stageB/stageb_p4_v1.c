@@ -4,7 +4,6 @@
 #include <math.h>
 #include <sys/resource.h>
 #include "../timing.h"
-#include "../led.h"
 #include "trade_io.h"
 
 // Assigned Group 20 SMA windows for stress_full.csv
@@ -179,7 +178,7 @@ for (int i = 0; i < num_bars; i++) {
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("Avg Time/Trade   : %.2f ns\n", latency_per_trade_ns);
     printf("Trades per second : %.0f\n", elapsed_ms > 0 ? trade_count / (elapsed_ms / 1000.0) : 0.0);
 
     struct rusage ru;

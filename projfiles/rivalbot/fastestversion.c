@@ -104,8 +104,6 @@ int main(void)
 {
     uint64_t start_time, end_time;
 
-    // open_trades(FILE_NAME);     // OLD CODE
-
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
