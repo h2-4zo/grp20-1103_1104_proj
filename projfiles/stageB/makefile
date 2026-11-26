@@ -59,7 +59,7 @@ CHECK_TRADE_IO = @test -n "$(TRADE_IO_SRC)" || { echo "trade_io.c not found (loo
 # Output binaries (all compiled at -O2 except V0 and V1)
 COMPARE_BINS    = stageB_double_naive stageB_double_running \
                   stageB_fixed_naive stageB_fixed_running
-EFFICIENCY_BINS = stageB_V0 stageB_V1_O2 stageB_V1_O3\
+EFFICIENCY_BINS = stageB_V0 stageB_V1_O2 stageB_V1_O3 \
                   stageB_V2_O2 stageB_V3_O2 stageB_V4_O2 stageB_V5_O2 stageB_V6_O2
 ALL_BINS        = $(COMPARE_BINS) $(EFFICIENCY_BINS)
 
@@ -73,45 +73,49 @@ efficiency_run: $(EFFICIENCY_BINS)
 # ---------------- compare_fixed (open_trades.c + open_trades.h) ----------------
 
 stageB_double_naive: $(DOUBLE_NAIVE_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  $(EXTRA) $(DOUBLE_NAIVE_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) $(EXTRA) $(DOUBLE_NAIVE_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_double_running: $(DOUBLE_RUNNING_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  $(EXTRA) $(DOUBLE_RUNNING_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) $(EXTRA) $(DOUBLE_RUNNING_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_fixed_naive: $(FIXED_NAIVE_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  $(EXTRA) $(FIXED_NAIVE_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) $(EXTRA) $(FIXED_NAIVE_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_fixed_running: $(FIXED_RUNNING_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  $(EXTRA) $(FIXED_RUNNING_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) $(EXTRA) $(FIXED_RUNNING_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 # ---------------- efficiency_run ----------------
 
 # V0: v1.c + trade_io.c, no optimisation (the baseline)
 stageB_V0: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
 	$(CHECK_TRADE_IO)
-	$(CC)  -O0 $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O0 $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
 
 # V1: v1.c + trade_io.c with -O2 and -O3  (% is the optimisation digit)
 stageB_V1_O%: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
 	$(CHECK_TRADE_IO)
-	$(CC)  -O$* $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O$* $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
+
+stageB_V1_O2_mcpu: $(V1_SRC) $(TRADE_IO_SRC) $(TRADE_IO_HDR) $(PARENT_DEPS)
+	$(CHECK_TRADE_IO)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V1_SRC) $(TRADE_IO_SRC) -o $@ $(LDLIBS)
 
 # V2 and V3: source + open_trades.c + open_trades.h
 stageB_V2_O2: $(V2_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  -O2 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 -mcpu=cortex-a76 $(EXTRA) $(V2_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 stageB_V3_O2: $(V3_SRC) $(LIB_SRC) $(HDRS) $(PARENT_DEPS)
-	$(CC)  -O2 $(EXTRA) $(V3_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V3_SRC) $(LIB_SRC) -o $@ $(LDLIBS)
 
 # V4 and V5: source + open_trades_fp.c + open_trades_fp.h
 stageB_V4_O2: $(V4_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
-	$(CC)  -O2 $(EXTRA) $(V4_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V4_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
 
 stageB_V5_O2: $(V5_SRC) $(LIB_FP_SRC) $(HDRS_FP) $(PARENT_DEPS)
-	$(CC)  -O2 $(EXTRA) $(V5_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V5_SRC) $(LIB_FP_SRC) -o $@ $(LDLIBS)
 
 stageB_V6_O2: $(V6_SRC) $(LIB_STAGEC_SRC) $(HDRS_STAGEC) $(PARENT_DEPS)
-	$(CC)  -O2 $(EXTRA) $(V6_SRC) $(LIB_STAGEC_SRC) -o $@ $(LDLIBS)
+	$(CC) $(CFLAGS_BASE) -O2 $(EXTRA) $(V6_SRC) $(LIB_STAGEC_SRC) -o $@ $(LDLIBS)
 
 # ---------------- run ----------------
 # "make run compare_fixed" builds that group, then runs its programs.
