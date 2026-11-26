@@ -5,26 +5,26 @@
 #include "../led.h"
 #include "../trade_io.c"
 
-// // Test20 uses SMA windows of 3 and 5
-// #define SHORT_WINDOW 3
-// #define LONG_WINDOW 5
+// Test20 uses SMA windows of 3 and 5
+#define SHORT_WINDOW 3
+#define LONG_WINDOW 5
 
-//dev_1M uses SMA windows of 35 and 200
-#define SHORT_WINDOW 35
-#define LONG_WINDOW 200
+// //dev_1M uses SMA windows of 35 and 200
+// #define SHORT_WINDOW 35
+// #define LONG_WINDOW 200
 
-// // test20 plot start and count
-// #define PLOT_START 1
-// #define PLOT_COUNT 20
+// test20 plot start and count
+#define PLOT_START 1
+#define PLOT_COUNT 20
 
-// dev_1M plot start and count
-#define PLOT_START 29800
-#define PLOT_COUNT 2000
+// // dev_1M plot start and count
+// #define PLOT_START 29800
+// #define PLOT_COUNT 2000
 
 #define MAX_BARS 90000          /* a day has at most 86,400 one-second bars */
 
-#define FILE_NAME "../csv_files/dev_1M_grp20.csv"
-// #define FILE_NAME "../csv_files/test20_grp20.csv"
+// #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
+#define FILE_NAME "../csv_files/test20_grp20.csv"
 
 typedef struct {
     long long second;

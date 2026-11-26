@@ -24,20 +24,17 @@ long sum(int N){
 
 int main(void){
     
-    // (Tentative) Get input for how many times the function loop should run
     count = 10000; //number of times to repeat recursive function
-
     N = 10000; // calculate sum of all numbers from 1 to N
 
     full_start = now_ns(); // start time for whole operation
-
     // for loop
     for (int i=1;i<=count;i++){
         //call recursive function and get the final sum
         final_sum = sum(N);
     }
-
     full_end = now_ns(); // end time for whole operation
+    
     printf("\n\nTotal time taken to run %d loops: %.3f ms\n", count, (full_end-full_start)/1e6); //get time for whole operation
 
     return 0;

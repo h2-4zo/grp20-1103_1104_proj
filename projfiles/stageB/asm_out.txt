@@ -1,0 +1,12 @@
+=== Execution Results ===
+Processed Trades : 20
+BUY Signals      : 0
+SELL Signals     : 2
+Final VWAP       : 77496.20400000
+VWAP Checksum    : 1549925.15506605
+Total OHLC Bars  : 1
+OHLC Checksum    : 309984.52000000
+Total Time       : 0.0151 ms
+Avg Time/Trade  : 755.55 ns
+Trades per second : 1323539
+Peak memory (RSS) : 3.1 MB

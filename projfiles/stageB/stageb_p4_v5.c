@@ -103,8 +103,6 @@ int main(void)
 {
     uint64_t start_time, end_time;
 
-    // open_trades(FILE_NAME);     // OLD CODE
-
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
 
@@ -205,7 +203,7 @@ int main(void)
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("Avg Time/Trade   : %.2f ns\n", latency_per_trade_ns);
 
     printf("Trades per second : %.0f\n", elapsed_ms > 0 ? total_trades / (elapsed_ms / 1000.0) : 0.0);
 
@@ -216,11 +214,6 @@ int main(void)
     #else
     printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / 1024.0);
     #endif
-
-    printf("\n=== Memory Comparison ===\n");
-    printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
-    printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
-
 
     printf("\n=== Memory Comparison ===\n");
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));

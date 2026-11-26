@@ -15,8 +15,6 @@
 #define LONG_WINDOW 200
 
 #define FILE_NAME "../csv_files/stress_full.csv"
-// #define FILE_NAME "../csv_files/test20_grp20.csv"
-// #define FILE_NAME "../csv_files/dev_1M_grp20.csv"
 Trade *trades_global = NULL;
 
 // --------------------------------------------------------------------------
@@ -80,8 +78,6 @@ int read_trades(FILE *fp, Trade *tr){
         char *tok;
         int field = 1;
         while ((tok = next_field(&save)) != NULL){
-
-
             if (field == 2){tr->price = my_atofixed(tok);}     //price
             else if (field == 3){tr->qty = my_atof(tok);}  //qty
             else if (field == 5){tr->ts = my_atoll(tok);}  //time
@@ -101,7 +97,6 @@ int read_trades(FILE *fp, Trade *tr){
 int main(void)
 {
 uint64_t start_time, end_time;
-    // open_trades(FILE_NAME);     // OLD CODE
 
     FILE *fp = fopen(FILE_NAME, "r");
     if (fp == NULL){perror(FILE_NAME); return 1;}
@@ -211,7 +206,7 @@ uint64_t start_time, end_time;
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("Avg Time/Trade   : %.2f ns\n", latency_per_trade_ns);
     printf("Trades per second : %.0f\n", elapsed_ms > 0 ? total_trades / (elapsed_ms / 1000.0) : 0.0);
 
     struct rusage ru;
@@ -227,21 +222,6 @@ uint64_t start_time, end_time;
     printf("sizeof(Trade)         : %zu bytes\n", sizeof(Trade));
     printf("Fixed array (MAX)     : %.2f MB\n", (double)MAX_TRADES * sizeof(Trade) / (1024.0*1024.0));
     printf("malloc'd (n_lines)    : %.2f MB\n", (double)n_lines * sizeof(Trade) / (1024.0*1024.0));
-
-    // // Stage C - Replay functionality
-    // // replay_run(trades, total_trades, 1.0,    600LL * 1000000LL, "REAL TIME (10 min)", 1);
-    // // replay_run(trades, total_trades, 100.0,  0, "100x full day",  0);
-    // // replay_run(trades, total_trades, 1000.0, 0, "1000x full day", 0);
-    // double speed = (argc > 1) ? atof(argv[1]) : 1000.0;        // speed multiplier
-    // long long max_sim_s = (argc > 2) ? atoll(argv[2]) : 0;     // 0 = whole file
-    // int verbose = (argc > 3) ? atoi(argv[3]) : 0;      // 1 = signals, colour and LED
-    // // start time
-    // replay_start_time = now_ns();  
-    // replay_run(trades, total_trades, SHORT_WINDOW, LONG_WINDOW, speed, max_sim_s * 1000000LL, "replay", verbose);
-    // replay_end_time = now_ns(); 
-    // double replay_elapsed_s = (double)(replay_end_time - replay_start_time) / 1e9;
-
-    // printf("Replay Time       : %.4f s\n", replay_elapsed_s);
 
     free(trades);
     trades = NULL;

@@ -126,8 +126,6 @@ int main(void)
     // Running sums
     long long short_sum = 0, long_sum = 0;
 
-    // Calculated SMA values
-    // double short_sma = 0.0, long_sma = 0.0;
 
     // Circular arrays for storing recent prices
     long long short_prices[SHORT_WINDOW] = {0}, long_prices[LONG_WINDOW] = {0};
@@ -147,13 +145,9 @@ int main(void)
 
         //SHORT SMA
         update_sma_running(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);         // UNCOMMENT THIS FOR RUNNING SMA CALCULATION
-        // update_sma_static(p, trade_count, short_prices, &short_sum, SHORT_WINDOW);       // UNCOMMENT THIS FOR STATIC SMA CALCULATION
-        // if (trade_count >= SHORT_WINDOW) short_sma = short_sum / SHORT_WINDOW;
 
         //LONG SMA
         update_sma_running(p, trade_count, long_prices, &long_sum, LONG_WINDOW);            // UNCOMMENT THIS FOR RUNNING SMA CALCULATION
-        // update_sma_static(p, trade_count, long_prices, &long_sum, LONG_WINDOW);          // UNCOMMENT THIS FOR STATIC SMA CALCULATION
-        // if (trade_count >= LONG_WINDOW)  long_sma  = long_sum  / LONG_WINDOW;
 
         int signal = 0; // 0 = NONE, 1 = BUY, -1 = SELL
 
@@ -162,8 +156,6 @@ int main(void)
         if (trade_count >= LONG_WINDOW) {
             signal_check(short_sum, long_sum, SHORT_WINDOW, LONG_WINDOW, &signal);
 
-            // GNUPlot write to signals.dat
-            // plot_write(trade_count, p, short_sma, long_sma, signal);
         }
 
         trade_count++;
@@ -205,7 +197,7 @@ int main(void)
     printf("Total OHLC Bars  : %d\n", num_bars);
     printf("OHLC Checksum    : %.8f\n", ohlc_checksum);
     printf("Total Time       : %.4f ms\n", elapsed_ms);
-    printf("Avg Time/Trade  : %.2f ns\n", latency_per_trade_ns);
+    printf("Avg Time/Trade   : %.2f ns\n", latency_per_trade_ns);
     printf("Trades per second : %.0f\n", elapsed_ms > 0 ? processed / (elapsed_ms / 1000.0) : 0.0);
 
     struct rusage ru;
@@ -215,32 +207,6 @@ int main(void)
     #else
     printf("Peak memory (RSS) : %.1f MB\n", ru.ru_maxrss / 1024.0);
     #endif
-
-
-
-    // //Total Trade Count
-    // printf("\nTotal Trade Count: %ld", trade_count-1);
-
-    // //Signal Sumary
-    // printf("\n--- Signal Summary ---\n");
-    // printf("Total BUY Signals: %d\n", buy_count);
-    // printf("Total SELL Signals: %d\n", sell_count);
-
-    // //VWAP Summary
-    // printf("\nfinal VWAP: %.8f\n", current_vwap);
-
-    // //SMA Summary
-    // printf("Final Short SMA: %.8f\n", short_sma);
-    // printf("Final Long SMA: %.8f\n", long_sma);
-    // printf("OHLC bars: %d\n", num_bars);
-    
-    // printf("Amount of time taken: %.3f ms\n\n", (long long)(end-start) / 1e6);
-
-
-    //OHLC text file generation
-    // write_all_ohlc();
-    // printf("Generated ohlc.txt\n");
-
 
     return 0;
 
