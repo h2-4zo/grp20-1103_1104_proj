@@ -4,7 +4,7 @@
  * Raspberry Pi:   gcc test_helpers.c -o test_helpers        then  sudo ./test_helpers
  */
 #include "timing.h"
-#include "led.h"
+#include "race_demo/led_mainboard.h"
 #include <stdio.h>
 
 int main(void) {
@@ -25,3 +25,4 @@ int main(void) {
     led_cleanup();
     return 0;
 }
+
